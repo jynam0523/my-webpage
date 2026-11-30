@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>맞춤형 독해 지원 앱</title>
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#222;--sub:#667;--line:#e2e0da;--pri:#3b5bb5;--priS:#e8eefc;--hl:#fff1a8;--ok:#1f8a4c;--bad:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1c1f;--card:#26272b;--ink:#eee;--sub:#a9abb3;--line:#3a3b40;--pri:#8aa4f0;--priS:#2d3550;--hl:#5a4d10;--ok:#5fd08d;--bad:#ff8a7a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1c1f;--card:#26272b;--ink:#eee;--sub:#a9abb3;--line:#3a3b40;--pri:#8aa4f0;--priS:#2d3550;--hl:#5a4d10;--ok:#5fd08d;--bad:#ff8a7a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.7}
+.wrap{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:.2em 0}.sub{color:var(--sub);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+h2{font-size:1.05rem;margin:0 0 10px;color:var(--pri)}
+textarea{width:100%;min-height:150px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer;font:inherit}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--priS);color:var(--pri)}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#out{display:none}
+#passage{font-size:1.1rem;white-space:pre-wrap}
+.w{background:var(--hl);border-radius:4px;padding:0 2px;cursor:pointer;position:relative;border-bottom:2px dotted var(--pri)}
+.w .tip{display:none;position:absolute;left:0;top:1.9em;z-index:5;min-width:140px;max-width:240px;background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:.9rem;white-space:normal;line-height:1.4}
+.w:hover .tip,.w.open .tip{display:block}
+.gl dt{font-weight:700}.gl dd{margin:0 0 8px 0;color:var(--sub)}
+.q{margin-bottom:16px}.q p{margin:0 0 6px;font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:4px 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt.sel{border-color:var(--pri);background:var(--priS)}
+.opt.ok{border-color:var(--ok);background:transparent;color:var(--ok);font-weight:700}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+input.bl{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;width:100%}
+.fb{font-size:.92rem;margin-top:4px}
+.err{color:var(--bad);margin-top:8px}
+#score{font-weight:700;font-size:1.1rem}
+@media print{body{background:#fff;color:#000}.noprint{display:none!important}.card{border:0;padding:0}.w{background:#fff3b0;border-bottom:1px solid #000}.w .tip{display:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📖 맞춤형 독해 지원 앱</h1>
+  <p class="sub">읽기 자료를 붙여넣고 학생 수준을 고르면, AI가 지문을 다시 써 주고 어휘 풀이와 퀴즈까지 만들어 줘요.</p>
+
+  <div class="card noprint">
+    <h2>1. 원문 입력</h2>
+    <textarea id="src" placeholder="뉴스 기사, 설명문, 문학 지문 등을 여기에 붙여넣으세요."></textarea>
+    <h2 style="margin-top:12px">2. 목표 읽기 수준</h2>
+    <div class="chips" id="levels"></div>
+    <div class="row"><button class="btn" id="go">지문 변환하기</button><span id="st" class="sub" style="margin:0"></span></div>
+    <div class="err" id="err"></div>
+  </div>
+
+  <div id="out">
+    <div class="card"><h2>변환된 지문 <span id="lv" class="sub"></span></h2><div id="passage"></div>
+      <p class="sub noprint" style="font-size:.85rem;margin:8px 0 0">노란 단어에 마우스를 올리거나(모바일은 터치) 뜻이 보여요.</p></div>
+    <div class="card"><h2>📝 오늘의 단어장</h2><dl class="gl" id="gl"></dl></div>
+    <div class="card"><h2>✅ 이해도 확인 퀴즈</h2><div id="quiz"></div>
+      <div class="row noprint"><button class="btn" id="chk">채점하기</button><span id="score"></span></div></div>
+    <div class="row noprint"><button class="btn ghost" id="cp">지문+단어장 복사</button><button class="btn ghost" id="pr">인쇄 / PDF 저장</button></div>
+  </div>
+</div>
+<script>
+const LEVELS=["초등 1~2학년","초등 3~4학년","초등 5~6학년","중학교","고등학교"];
+let level=2,data=null;
+const $=id=>document.getElementById(id);
+LEVELS.forEach((t,i)=>{const b=document.createElement('button');b.className='chip'+(i===level?' on':'');b.textContent=t;b.onclick=()=>{level=i;[...$('levels').children].forEach((c,j)=>c.classList.toggle('on',j===i))};$('levels').appendChild(b)});
+
+function mk(tag,txt,cls){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e}
+
+$('go').onclick=async()=>{
+  const text=$('src').value.trim();$('err').textContent='';
+  if(text.length<30){$('err').textContent='원문을 30자 이상 입력해 주세요.';return}
+  $('go').disabled=true;$('st').textContent='AI가 지문을 바꾸는 중…';
+  try{
+    const sample=await claude.use("sample");
+    if(!sample)throw {message:'이 환경에서는 AI 기능을 쓸 수 없어요.'};
+    const prompt=`너는 한국 학생을 위한 독해 지원 교사야. 아래 원문을 "${LEVELS[level]}" 학생이 읽기 쉽게 다시 써 줘. 핵심 의미는 유지하고, 어휘·문장 길이·설명 수준을 그 학년에 맞춰. 낮은 학년일수록 짧은 문장과 쉬운 낱말을 써.
+반드시 JSON만 출력(설명·코드블록 금지):
+{"passage":"변환된 지문","vocab":[{"word":"passage에 글자 그대로 나오는 어려운 낱말","meaning":"그 학년이 이해할 쉬운 뜻풀이"}],"quiz":[
+{"type":"mc","question":"중심 생각을 묻는 문제","choices":["","","",""],"answer":"정답 보기 문장 그대로","explain":"해설"},
+{"type":"mc","question":"내용 확인 문제","choices":["","","",""],"answer":"정답 보기 문장 그대로","explain":"해설"},
+{"type":"blank","question":"____ 가 들어간 빈칸 채우기 문장","answer":"정답 낱말 하나","explain":"해설"}]}
+vocab은 4~6개, 반드시 passage 안에 있는 낱말만. 
+원문:
+"""${text.slice(0,4000)}"""`;
+    const r=await sample.json(prompt);
+    if(!r||!r.passage||!Array.isArray(r.quiz))throw {message:'결과 형식이 올바르지 않아요. 다시 시도해 주세요.'};
+    data=r;render();
+  }catch(e){$('err').textContent='오류: '+(e&&e.message?e.message:'다시 시도해 주세요.')}
+  $('go').disabled=false;$('st').textContent='';
+};
+
+function render(){
+  $('out').style.display='block';$('lv').textContent='· '+LEVELS[level];
+  const P=$('passage');P.textContent='';
+  const vocab=(data.vocab||[]).filter(v=>v.word&&data.passage.includes(v.word));
+  let rest=data.passage;
+  while(rest){
+    let best=null,bi=1e9;
+    vocab.forEach(v=>{const i=rest.indexOf(v.word);if(i>=0&&i<bi){bi=i;best=v}});
+    if(!best){P.appendChild(document.createTextNode(rest));break}
+    P.appendChild(document.createTextNode(rest.slice(0,bi)));
+    const s=mk('span',best.word,'w');s.appendChild(mk('span',best.meaning,'tip'));
+    s.onclick=()=>s.classList.toggle('open');P.appendChild(s);
+    rest=rest.slice(bi+best.word.length);
+  }
+  const gl=$('gl');gl.textContent='';
+  vocab.forEach(v=>{gl.appendChild(mk('dt',v.word));gl.appendChild(mk('dd',v.meaning))});
+  if(!vocab.length)gl.appendChild(mk('dd','표시할 어휘가 없어요.'));
+  const Q=$('quiz');Q.textContent='';$('score').textContent='';
+  data.quiz.slice(0,3).forEach((q,i)=>{
+    const d=mk('div',null,'q');d.appendChild(mk('p',(i+1)+'. '+q.question));
+    if(q.type==='blank'){const inp=mk('input');inp.className='bl';inp.placeholder='정답 입력';q.el=inp;d.appendChild(inp)}
+    else{q.sel=null;q.btns=(q.choices||[]).map(c=>{const b=mk('button',c,'opt');b.onclick=()=>{q.sel=c;q.btns.forEach(x=>x.classList.toggle('sel',x===b))};d.appendChild(b);return b})}
+    q.fb=mk('div',null,'fb');d.appendChild(q.fb);Q.appendChild(d);
+  });
+  $('out').scrollIntoView({behavior:'smooth'});
+}
+
+$('chk').onclick=()=>{
+  let n=0;const qs=data.quiz.slice(0,3);
+  qs.forEach(q=>{
+    let ok;
+    if(q.type==='blank'){ok=q.el.value.trim().replace(/\s/g,'')===String(q.answer).trim().replace(/\s/g,'')}
+    else{ok=q.sel===q.answer;q.btns.forEach(b=>{b.classList.remove('ok','no');if(b.textContent===q.answer)b.classList.add('ok');else if(b.textContent===q.sel)b.classList.add('no')})}
+    if(ok)n++;
+    q.fb.textContent=(ok?'⭕ 정답! ':'❌ 정답: '+q.answer+' — ')+(q.explain||'');
+    q.fb.style.color=ok?'var(--ok)':'var(--bad)';
+  });
+  $('score').textContent=`  ${n} / ${qs.length} 정답`;
+};
+
+$('cp').onclick=async()=>{
+  const g=(data.vocab||[]).map(v=>`- ${v.word}: ${v.meaning}`).join('\n');
+  const t=`[${LEVELS[level]} 맞춤 지문]\n${data.passage}\n\n[오늘의 단어장]\n${g}`;
+  try{await navigator.clipboard.writeText(t);$('cp').textContent='복사됨!'}
+  catch(e){const a=mk('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');$('cp').textContent='복사됨!'}catch(_){$('cp').textContent='복사 실패'}a.remove()}
+  setTimeout(()=>$('cp').textContent='지문+단어장 복사',1500);
+};
+$('pr').onclick=()=>window.print();
+</script>
+</body>
+</html>
