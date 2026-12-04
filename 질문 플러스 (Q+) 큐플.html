@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>질문 플러스 (Q+)</title>
+<style>
+:root{--bg:#fff8ec;--card:#ffffff;--ink:#2b2a33;--sub:#6b6a78;--line:#f0dfc0;--pri:#f4812b;--priInk:#fff;--ok:#1f9d55;--no:#d9442f;--star:#f5b301;--soft:#fff1d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1b22;--card:#2a2731;--ink:#f3f0f7;--sub:#aaa6b8;--line:#443f50;--pri:#f08a3c;--priInk:#1d1b22;--ok:#4cc784;--no:#ff7a66;--star:#ffd043;--soft:#38333f}}
+:root[data-theme="dark"]{--bg:#1d1b22;--card:#2a2731;--ink:#f3f0f7;--sub:#aaa6b8;--line:#443f50;--pri:#f08a3c;--priInk:#1d1b22;--ok:#4cc784;--no:#ff7a66;--star:#ffd043;--soft:#38333f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:880px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:1.5rem;margin:0}
+h1 small{display:block;font-size:.85rem;font-weight:500;color:var(--sub)}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+h2{margin:0 0 8px;font-size:1.2rem}
+p.hint{color:var(--sub);margin:0 0 12px}
+textarea{width:100%;font:inherit;font-size:1.05rem;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);resize:vertical;min-height:92px}
+textarea:focus{outline:3px solid var(--pri);border-color:var(--pri)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--pri);color:var(--priInk);font-size:1rem}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{color:var(--no);font-weight:700;min-height:1.4em;margin-top:8px}
+.hidden{display:none}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.chk{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center;background:var(--bg)}
+.chk b{display:block;font-size:1.05rem}
+.chk .mark{font-size:1.8rem;font-weight:800}
+.chk.yes .mark{color:var(--ok)}.chk.no .mark{color:var(--no)}
+.stars{font-size:2rem;letter-spacing:4px;color:var(--star)}
+.stars .off{color:var(--line)}
+.banner{background:var(--soft);border-radius:12px;padding:12px;font-weight:700;margin:10px 0}
+.spin{display:inline-block;width:22px;height:22px;border:4px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .4s}
+.qcard{border:3px dashed var(--pri);border-radius:18px;padding:18px;background:var(--bg);margin:12px 0}
+.qcard .tag{display:inline-block;background:var(--pri);color:var(--priInk);border-radius:99px;padding:2px 12px;font-weight:700;font-size:.9rem}
+.qcard h3{margin:8px 0 10px;font-size:1.25rem}
+.qcard.done{border-style:solid;border-color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border-radius:99px;padding:3px 12px;font-size:.9rem;background:var(--soft);border:1px solid var(--line)}
+.chip.ok{border-color:var(--ok);color:var(--ok)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.col h4{margin:0 0 4px}
+.col .q{font-weight:700;margin-bottom:6px}
+.col .a{white-space:pre-wrap}
+.delta{text-align:center;font-weight:800;font-size:1.1rem;margin-top:12px}
+.nrow{list-style:none;border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;background:var(--bg)}
+.nhead{display:flex;gap:8px;align-items:center}
+.nbtn{flex:1;text-align:left;background:transparent;color:var(--ink);font-weight:600;padding:8px;border-radius:8px;word-break:break-word}
+.nbtn:hover{background:var(--soft)}
+.nrow .ghost{padding:8px 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>질문 플러스 (Q+)<small>막연한 질문을 되묻기 카드로 다듬어 좋은 질문을 만들어 보아요</small></h1>
+  <button class="ghost" id="resetBtn" type="button">처음부터</button>
+</header>
+
+<section id="s1" class="panel">
+  <h2>① 어떤 것이 궁금한가요?</h2>
+  <p class="hint">검색하거나 AI에게 물어보고 싶은 질문을 그대로 써 보세요.</p>
+  <textarea id="qIn" placeholder="예) 독도에 대해 알려줘"></textarea>
+  <div class="msg" id="m1"></div>
+  <div class="row"><button id="diagBtn" type="button">진단하기</button></div>
+</section>
+
+<section id="s2" class="panel hidden">
+  <h2>② 질문 진단</h2>
+  <div class="qshow" id="qShow" style="font-weight:700;margin-bottom:6px"></div>
+  <div id="loading"><span class="spin"></span>질문을 살펴보는 중이에요</div>
+  <div id="diagBody" class="hidden">
+    <div class="checks" id="checks"></div>
+    <div>질문 점수 <span class="stars" id="stars1"></span></div>
+    <div class="banner hidden" id="goodBanner">이미 좋은 질문이에요 🎉</div>
+    <div class="row"><button id="toCards" type="button">되묻기 카드 받기</button></div>
+  </div>
+</section>
+
+<section id="s3" class="panel hidden">
+  <h2>③ 되묻기 카드</h2>
+  <p class="hint">카드의 질문에 답을 쓰면 내 질문이 더 구체적으로 변해요.</p>
+  <div class="bar"><i id="bar"></i></div>
+  <div style="margin:6px 0;color:var(--sub)" id="progTxt"></div>
+  <div class="chips" id="chips"></div>
+  <div class="qcard" id="card">
+    <span class="tag" id="cTag"></span>
+    <h3 id="cQ"></h3>
+    <textarea id="cIn" style="min-height:70px" placeholder="여기에 답을 써 보세요"></textarea>
+    <div class="msg" id="m3"></div>
+    <div class="row"><button id="okBtn" type="button">확인</button><button class="ghost" id="skipBtn" type="button">건너뛰기</button></div>
+  </div>
+  <div class="row hidden" id="cardsEnd"><button id="toFinish" type="button">질문 만들러 가기</button></div>
+</section>
+
+<section id="s4" class="panel hidden">
+  <h2>④ 질문 완성</h2>
+  <div class="row" style="margin-top:0"><button id="mergeBtn" type="button">질문 합치기</button></div>
+  <div id="varBox" class="hidden">
+    <p class="hint" style="margin-top:12px">같은 내용도 이렇게 다르게 물어볼 수 있어요. 문장을 고쳐 보고, 마음에 드는 것에서 [이 질문 고르기]를 눌러 보세요.</p>
+    <div id="varList"></div>
+    <div class="msg" id="mV"></div>
+  </div>
+  <div id="draftBox" class="hidden">
+    <p class="hint" style="margin-top:12px">업그레이드 질문 초안이에요. 내 말투로 직접 고쳐도 좋아요.</p>
+    <textarea id="draft"></textarea>
+    <div class="msg" id="m4"></div>
+    <div class="row"><button id="cmpBtn" type="button">비교하기</button></div>
+  </div>
+  <div id="cmpBox" class="hidden">
+    <div class="cmp">
+      <div class="col"><h4>처음 질문</h4><div class="q" id="q0"></div><div class="stars" id="st0"></div><div class="a" id="a0"></div></div>
+      <div class="col"><h4>업그레이드 질문</h4><div class="q" id="q1"></div><div class="stars" id="st1"></div><div class="a" id="a1"></div></div>
+    </div>
+    <div class="delta" id="delta"></div>
+    <div class="row hidden" id="saveRow" style="justify-content:center"><button id="saveBtn" type="button">노트에 저장</button></div>
+    <div class="msg" id="m5" style="text-align:center"></div>
+  </div>
+</section>
+
+<section id="notes" class="panel">
+  <h2>📒 질문 노트</h2>
+  <p class="hint" id="noteEmpty">아직 저장한 질문이 없어요. 비교하기 화면에서 [노트에 저장]을 눌러 보세요.</p>
+  <ul id="noteList" style="padding:0;margin:0"></ul>
+</section>
+</div>
+
+<script>
+var EL=[["who","누가"],["when","언제"],["where","어디서"],["why","왜"],["what","무엇을"]];
+var FALL_Q={who:"누구와 관련된 이야기가 궁금한가요?",when:"어느 때(시대, 날짜)가 궁금한가요?",where:"어디에서 일어난 일이 궁금한가요?",why:"왜 그런지 이유가 궁금한가요?",what:"무엇이 가장 궁금한가요?"};
+var S={};
+function $(i){return document.getElementById(i)}
+function reset(){S={q:"",res:null,missing:[],idx:0,answers:{},done:{},ans:0};
+  ["qIn","cIn","draft"].forEach(function(i){$(i).value=""});
+  ["m1","m3","m4"].forEach(function(i){$(i).textContent=""});
+  $("draftBox").classList.add("hidden");$("cmpBox").classList.add("hidden");$("cardsEnd").classList.add("hidden");
+  show("s1");}
+function show(id){["s1","s2","s3","s4"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});window.scrollTo(0,0)}
+function starN(n){return n>=3?3:(n===2?2:1)}
+function starHtml(el,k){el.textContent="";for(var i=0;i<3;i++){var s=document.createElement("span");s.textContent="★";if(i>=k)s.className="off";el.appendChild(s)}}
+function count(r){return EL.filter(function(e){return r[e[0]]}).length}
+
+var sampleP=null;
+function getSample(){if(!sampleP)sampleP=(window.claude&&claude.use?claude.use("sample"):Promise.resolve(null)).catch(function(){return null});return sampleP}
+
+function localIsQ(q){return /[가-힣]{2,}/.test(q)&&!/^(.)\1+$/.test(q.replace(/\s/g,""))}
+async function isQuestion(q){
+  try{var sm=await getSample();
+    if(sm){var r=await sm.json('초등학생이 입력한 글이 질문 또는 궁금한 것을 알려 달라는 요청인지 판단하고 JSON만 출력하세요. 입력: "'+q.replace(/"/g,"'")+'"\n질문이면 true: 궁금한 것을 묻거나 알려 달라고 하는 말 (예: "독도에 대해 알려줘", "독도는 왜 우리 땅이야?"). false: 자음이나 모음만 있는 글, ㅋㅋㅋㅋ 같은 웃음, 의미 없이 아무렇게나 친 글자, 단순한 인사나 잡담. 형식: {"isQuestion":true}');
+      if(r&&typeof r.isQuestion==="boolean")return r.isQuestion}
+  }catch(e){}
+  return localIsQ(q)}
+function localAnalyze(q){
+  var t={who:/누가|누구|사람|왕|장군|학생|선생|위인|가족|친구/,when:/언제|\d+\s*년|세기|시대|옛날|오늘|때|전쟁|날/,where:/어디|에서|지역|나라|섬|도시|곳|마을/,why:/왜|이유|때문|까닭|원인/,what:/무엇|뭐|어떤|무슨|방법|특징|종류|역사/};
+  var r={cards:{}};EL.forEach(function(e){r[e[0]]=t[e[0]].test(q)});return r}
+
+async function analyze(q){
+  var r=null;
+  try{var sm=await getSample();
+    if(sm){r=await sm.json('초등학교 5~6학년이 쓴 질문을 분석하고 JSON만 출력하세요. 질문: "'+q.replace(/"/g,"'")+'"\n누가(who), 언제(when), 어디서(where), 왜(why), 무엇을(what) 5개 요소가 질문 안에 구체적으로 들어 있으면 true, 없으면 false. "알려줘" 같은 막연한 말은 요소로 치지 않습니다. 빠진 요소마다 5~6학년이 이해할 쉬운 되묻기 질문을 한 문장으로 cards에 쓰세요(예: 독도에서 무엇이 궁금한가요?). 형식: {"who":false,"when":false,"where":false,"why":false,"what":false,"cards":{"who":"..."}}');}
+  }catch(e){r=null}
+  if(!r||typeof r!=="object"){r=localAnalyze(q)}
+  EL.forEach(function(e){r[e[0]]=!!r[e[0]]});
+  r.cards=(r.cards&&typeof r.cards==="object")?r.cards:{};
+  return r}
+
+async function ask(q){
+  try{var sm=await getSample();
+    if(!sm)return "AI 답변을 불러올 수 없어요.";
+    var o=await sm('초등학교 5~6학년이 이해할 수 있게 쉬운 말로 4문장 이내로 답해 주세요. 질문: '+q);
+    return (o&&o.text)?o.text.trim():"답변이 비어 있어요."
+  }catch(e){return "AI 답변을 불러오지 못했어요. 잠시 뒤에 다시 눌러 보세요."}}
+
+$("diagBtn").onclick=async function(){
+  var q=$("qIn").value.trim();
+  if(q.length<=3){$("m1").textContent="질문을 조금 더 써주세요";return}
+  var btn0=$("diagBtn");btn0.disabled=true;$("m1").style.color="var(--sub)";$("m1").textContent="질문인지 확인하는 중이에요…";
+  var okq=await isQuestion(q);
+  btn0.disabled=false;$("m1").style.color="";
+  if(!okq){$("m1").textContent="질문 형태로 입력해 주세요";return}
+  $("m1").textContent="";S.q=q;$("qShow").textContent="내 질문: "+q;
+  show("s2");$("loading").classList.remove("hidden");$("diagBody").classList.add("hidden");
+  var r=await analyze(q);S.res=r;
+  var box=$("checks");box.textContent="";
+  EL.forEach(function(e){var d=document.createElement("div");d.className="chk "+(r[e[0]]?"yes":"no");
+    var b=document.createElement("b");b.textContent=e[1];var m=document.createElement("span");m.className="mark";m.textContent=r[e[0]]?"✓":"✗";
+    d.appendChild(b);d.appendChild(m);box.appendChild(d)});
+  var n=count(r);starHtml($("stars1"),starN(n));
+  S.missing=EL.filter(function(e){return !r[e[0]]}).map(function(e){return e[0]});
+  var good=n>=3;$("goodBanner").classList.toggle("hidden",!good);
+  $("toCards").textContent=good?"질문 완성 화면으로":"되묻기 카드 받기";
+  if(!S.missing.length)$("toCards").textContent="질문 완성 화면으로";
+  $("loading").classList.add("hidden");$("diagBody").classList.remove("hidden");
+};
+
+$("toCards").onclick=function(){
+  if(count(S.res)>=3||!S.missing.length){toFinish();return}
+  S.idx=0;S.answers={};S.done={};S.ans=0;renderChips();showCard();show("s3")};
+
+function nm(k){return EL.filter(function(e){return e[0]===k})[0][1]}
+function renderChips(){var c=$("chips");c.textContent="";
+  S.missing.forEach(function(k){var s=document.createElement("span");s.className="chip"+(S.done[k]==="ok"?" ok":"");
+    s.textContent=nm(k)+(S.done[k]==="ok"?" 완료 ✓":(S.done[k]==="skip"?" 건너뜀":""));c.appendChild(s)});
+  var tot=S.missing.length;$("bar").style.width=(S.ans/tot*100)+"%";
+  $("progTxt").textContent="진행 "+S.ans+" / "+tot+" 카드 완료"}
+function showCard(){
+  if(S.idx>=S.missing.length){$("card").classList.add("hidden");$("cardsEnd").classList.remove("hidden");return}
+  $("card").classList.remove("hidden");$("cardsEnd").classList.add("hidden");
+  var k=S.missing[S.idx];$("cTag").textContent=nm(k)+" 카드 "+(S.idx+1)+"/"+S.missing.length;
+  $("cQ").textContent=S.res.cards[k]||FALL_Q[k];$("cIn").value="";$("m3").textContent="";$("cIn").focus()}
+$("okBtn").onclick=function(){
+  var v=$("cIn").value.trim();
+  if(!v){$("m3").textContent="답을 입력하세요";return}
+  var k=S.missing[S.idx];S.answers[k]=v;S.done[k]="ok";S.ans++;S.idx++;renderChips();showCard()};
+$("skipBtn").onclick=function(){var k=S.missing[S.idx];S.done[k]="skip";S.idx++;renderChips();showCard()};
+$("toFinish").onclick=toFinish;
+
+function toFinish(){
+  $("draftBox").classList.add("hidden");$("cmpBox").classList.add("hidden");$("varBox").classList.add("hidden");$("m4").textContent="";
+  if(count(S.res)>=3||!S.missing.length){$("draft").value=S.q;$("draftBox").classList.remove("hidden");$("mergeBtn").classList.add("hidden")}
+  else $("mergeBtn").classList.remove("hidden");
+  show("s4")}
+
+function localVariants(keys){
+  var base=S.q.replace(/(에 대해)?\s*(알려\s*줘|알려줄래|알려주세요)?[.?!]*$/,"").trim();
+  var core=(base+" "+keys.map(function(k){return S.answers[k]}).join(" ")).trim();
+  return [core+" 알아?",core+" 알려줘.",core+" 초등학생도 이해할 수 있게 쉬운 말로 설명해 줘."]}
+$("mergeBtn").onclick=async function(){
+  var btn=$("mergeBtn");btn.disabled=true;btn.textContent="합치는 중이에요…";$("mV").textContent="";
+  var keys=Object.keys(S.answers);var v=null;
+  if(keys.length){
+    var info=keys.map(function(k){return nm(k)+": "+S.answers[k]}).join("\n");
+    var skipped=S.missing.filter(function(k){return keys.indexOf(k)<0}).map(nm).join(", ");
+    try{var sm=await getSample();
+      if(sm){var r=await sm.json("초등학생이 쓴 처음 질문과 카드 답을 바탕으로, 같은 내용을 서로 다른 문장 형태의 질문 3개로 만들어 JSON만 출력하세요.\n규칙: (1) 카드 답의 낱말은 한 글자도 바꾸지 말고 그대로 넣으세요. (2) 처음 질문과 카드 답에 없는 내용은 절대 덧붙이지 마세요."+(skipped?" 학생이 쓰지 않은 "+skipped+" 관련 내용은 문장에 넣지 마세요.":"")+" (3) ask: '~어?'처럼 친구에게 물어보는 형태. request: '~알려줘'처럼 부탁하는 형태. conditions: '초등학생도 이해할 수 있게'처럼 여러 조건을 붙여 요청하는 형태.\n처음 질문: "+S.q+"\n카드 답:\n"+info+"\n형식: {\"ask\":\"...\",\"request\":\"...\",\"conditions\":\"...\"}");
+        if(r&&r.ask&&r.request&&r.conditions){
+          var arr=[r.ask,r.request,r.conditions].map(function(x){return String(x).trim()});
+          if(arr.every(function(s){return s.length>3&&keys.every(function(k){return s.indexOf(S.answers[k])>=0})}))v=arr}}
+    }catch(e){v=null}
+  }
+  if(!v)v=localVariants(keys);
+  var L=$("varList");L.textContent="";
+  ["① 물어보는 형태","② 부탁하는 형태","③ 조건을 붙이는 형태"].forEach(function(lb,i){
+    var c=document.createElement("div");c.className="col";c.style.marginBottom="10px";
+    var h=document.createElement("h4");h.textContent=lb;
+    var ta=document.createElement("textarea");ta.style.minHeight="64px";ta.value=v[i];
+    var pick=document.createElement("button");pick.type="button";pick.textContent="이 질문 고르기";pick.style.marginTop="8px";
+    pick.onclick=function(){
+      var t=ta.value.trim();
+      if(!t){$("mV").textContent="문장을 입력하세요";return}
+      $("mV").textContent="";$("draft").value=t;$("m4").textContent="";
+      $("draftBox").classList.remove("hidden");$("draft").focus();
+      $("draftBox").scrollIntoView({behavior:"smooth",block:"center"})};
+    c.appendChild(h);c.appendChild(ta);c.appendChild(pick);L.appendChild(c)});
+  $("varBox").classList.remove("hidden");
+  btn.disabled=false;btn.textContent="다시 합치기"};
+
+$("cmpBtn").onclick=async function(){
+  var nq=$("draft").value.trim();
+  if(nq.length<=3){$("m4").textContent="질문을 조금 더 써주세요";return}
+  $("m4").textContent="";var b=$("cmpBtn");b.disabled=true;b.textContent="비교하는 중이에요…";
+  $("cmpBox").classList.remove("hidden");
+  $("q0").textContent=S.q;$("q1").textContent=nq;
+  var n0=starN(count(S.res));starHtml($("st0"),n0);$("st1").textContent="";
+  $("a0").textContent="답변을 만드는 중…";$("a1").textContent="답변을 만드는 중…";$("delta").textContent="";S.cmp=null;$("saveRow").classList.add("hidden");$("m5").textContent="";
+  var res=await Promise.all([ask(S.q),ask(nq),analyze(nq)]);
+  $("a0").textContent=res[0];$("a1").textContent=res[1];
+  var n1=starN(count(res[2]));starHtml($("st1"),n1);
+  $("delta").textContent=n1>n0?"별 "+n0+"개 → "+n1+"개로 올랐어요! 질문이 달라지니 답도 달라졌어요.":(n1===n0?"별은 "+n0+"개로 같아요. 답변이 어떻게 달라졌는지 살펴보세요.":"별이 "+n0+"개에서 "+n1+"개로 내려갔어요. 질문을 다시 고쳐 볼까요?");
+  S.cmp={q0:S.q,q1:nq,n0:n0,n1:n1,a0:res[0],a1:res[1],saved:false};$("saveRow").classList.remove("hidden");
+  b.disabled=false;b.textContent="다시 비교하기"};
+
+$("resetBtn").onclick=function(){$("mergeBtn").disabled=false;$("mergeBtn").textContent="질문 합치기";$("mergeBtn").classList.remove("hidden");reset()};
+/* 질문 노트 */
+var NK="qplus_notes",openId=null;
+function loadNotes(){try{var a=JSON.parse(localStorage.getItem(NK)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
+function saveNotes(a){try{localStorage.setItem(NK,JSON.stringify(a));return true}catch(e){return false}}
+function starTxt(n){return "★".repeat(n)+"☆".repeat(3-n)}
+function mkCol(title,q,n,a){var c=document.createElement("div");c.className="col";
+  var h=document.createElement("h4");h.textContent=title;var qq=document.createElement("div");qq.className="q";qq.textContent=q;
+  var st=document.createElement("div");st.className="stars";starHtml(st,n);var aa=document.createElement("div");aa.className="a";aa.textContent=a;
+  c.appendChild(h);c.appendChild(qq);c.appendChild(st);c.appendChild(aa);return c}
+function renderNotes(){
+  var a=loadNotes(),l=$("noteList");l.textContent="";
+  $("noteEmpty").classList.toggle("hidden",a.length>0);
+  a.forEach(function(n){
+    var li=document.createElement("li");li.className="nrow";
+    var hd=document.createElement("div");hd.className="nhead";
+    var b=document.createElement("button");b.type="button";b.className="nbtn";
+    b.textContent=n.q0+" → "+n.q1+"  ("+starTxt(n.n0)+" → "+starTxt(n.n1)+")";
+    b.onclick=function(){openId=(openId===n.id)?null:n.id;renderNotes()};
+    var d=document.createElement("button");d.type="button";d.className="ghost";d.textContent="삭제";
+    d.onclick=function(){saveNotes(loadNotes().filter(function(x){return x.id!==n.id}));if(openId===n.id)openId=null;renderNotes()};
+    hd.appendChild(b);hd.appendChild(d);li.appendChild(hd);
+    if(openId===n.id){var g=document.createElement("div");g.className="cmp";
+      g.appendChild(mkCol("처음 질문",n.q0,n.n0,n.a0));g.appendChild(mkCol("업그레이드 질문",n.q1,n.n1,n.a1));li.appendChild(g);
+      var dl=document.createElement("div");dl.className="delta";
+      dl.textContent=n.n1>n.n0?"별 "+n.n0+"개 → "+n.n1+"개로 올랐어요!":(n.n1===n.n0?"별은 "+n.n0+"개로 같아요.":"별이 "+n.n0+"개에서 "+n.n1+"개로 내려갔어요.");
+      li.appendChild(dl)}
+    l.appendChild(li)})}
+$("saveBtn").onclick=function(){
+  var m=$("m5");
+  if(!S.cmp)return;
+  if(S.cmp.saved){m.style.color="var(--sub)";m.textContent="이미 노트에 저장했어요";return}
+  var a=loadNotes();var id=Date.now()+"-"+Math.floor(Math.random()*1000);
+  a.unshift({id:id,q0:S.cmp.q0,q1:S.cmp.q1,n0:S.cmp.n0,n1:S.cmp.n1,a0:S.cmp.a0,a1:S.cmp.a1});
+  if(saveNotes(a)){S.cmp.saved=true;m.style.color="var(--ok)";m.textContent="질문 노트에 저장했어요 ✓";renderNotes()}
+  else{m.style.color="var(--no)";m.textContent="저장하지 못했어요. 브라우저 설정을 확인해 주세요."}};
+renderNotes();
+reset();
+</script>
+</body>
+</html>
