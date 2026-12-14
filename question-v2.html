@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Question · 사고력 AI 질문 코치</title>
+<style>
+:root{
+  --bg:#e8f6ff;--card:#ffffff;--ink:#24304a;--sub:#5a6b8c;--line:#bfe3ff;
+  --pri:#e8590c;--priInk:#fff;--ok:#12a05c;--no:#e0365f;--star:#ffb703;
+  --soft:#fff3c4;--deep:#6d28d9;--deepSoft:#f3e8ff;
+  color-scheme:light;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  background:linear-gradient(180deg,#d8efff 0%,#fff7dc 100%) fixed;
+  color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  line-height:1.58;
+}
+.wrap{max-width:920px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.brand h1{font-size:1.65rem;margin:0;color:#1d4ed8;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand h1 small{display:block;width:100%;font-size:.88rem;font-weight:600;color:#d9480f;margin-top:2px}
+.hdr-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:.82rem;font-weight:700;padding:5px 11px;border-radius:99px;
+  background:#fff;border:2px solid #a7d8ff;color:var(--sub);
+}
+.badge.on{border-color:#8ee0b5;background:#e6fbf0;color:#0e7a45}
+.badge.off{border-color:#ffd166;background:#fff8db;color:#9a6700}
+select{
+  font:inherit;font-size:.9rem;font-weight:700;padding:8px 12px;
+  border-radius:12px;border:2px solid #9ccfff;background:#fff;color:var(--ink);cursor:pointer;
+}
+.panel{
+  background:var(--card);border:3px solid var(--line);border-radius:24px;
+  padding:20px;margin-bottom:16px;box-shadow:0 6px 0 #a7d8ff;
+}
+#apiBar{
+  background:#f8fbff;border:2px solid #9ccfff;border-radius:18px;
+  padding:12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+#apiBar label{font-size:.88rem;font-weight:700;color:#1d4ed8;white-space:nowrap}
+#apiBar input[type="password"],#apiBar input[type="text"]{
+  flex:1;min-width:210px;font:inherit;font-size:.92rem;padding:8px 11px;
+  border:2px solid #bfe3ff;border-radius:11px;background:#fff;color:var(--ink);
+}
+#apiBar input:focus{outline:3px solid var(--pri);border-color:var(--pri)}
+#apiBar .api-note{width:100%;font-size:.8rem;color:var(--sub);margin:0}
+#s1{border-color:#ffd166;box-shadow:0 6px 0 #ffbf3d}
+#s2{border-color:#8fe3bd;box-shadow:0 6px 0 #5fd09b}
+#s3{border-color:#ffb3c7;box-shadow:0 6px 0 #ff8fb0}
+#s4{border-color:#c8b6ff;box-shadow:0 6px 0 #a58bff}
+#notes{border-color:#9ccfff;box-shadow:0 6px 0 #6fb8ff}
+h2{margin:0 0 8px;font-size:1.22rem}
+#s1 h2::before{content:"✏️ "}#s2 h2::before{content:"🔍 "}
+#s3 h2::before{content:"🃏 "}#s4 h2::before{content:"🌟 "}
+p.hint{color:var(--sub);margin:0 0 12px;font-size:.95rem}
+textarea,input[type="search"]{
+  width:100%;font:inherit;font-size:1.02rem;padding:12px;
+  border:2px solid #bfe3ff;border-radius:14px;background:#fff;color:var(--ink);
+}
+textarea{resize:vertical;min-height:92px}
+textarea:focus,input[type="search"]:focus,select:focus{outline:3px solid var(--pri);border-color:var(--pri)}
+button{
+  font:inherit;font-weight:700;border:0;border-radius:14px;padding:11px 18px;
+  cursor:pointer;background:var(--pri);color:var(--priInk);font-size:.98rem;
+  box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .1s,opacity .15s;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+button:disabled{opacity:.5;cursor:default}
+button.ghost{background:#fff;color:var(--ink);border:2px solid #9ccfff;box-shadow:0 3px 0 #9ccfff}
+button.deep-btn{background:var(--deep);color:#fff}
+button.mini{padding:7px 12px;font-size:.85rem;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.msg{color:var(--no);font-weight:700;min-height:1.4em;margin-top:8px;font-size:.94rem}
+.hidden{display:none!important}
+.samples{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.samples span.lbl{font-size:.85rem;color:var(--sub);font-weight:700;margin-right:2px}
+.pill-btn{
+  background:#f0f8ff;color:#1d4ed8;border:1.5px solid #bfe3ff;
+  border-radius:99px;padding:5px 12px;font-size:.86rem;font-weight:600;box-shadow:none;
+}
+.pill-btn:hover:not(:disabled){background:#e0f1ff}
+
+/* Step 2: 2축 진단 */
+.qshow{font-weight:700;background:#f8fbff;border:2px solid #dceeff;border-radius:12px;padding:10px 14px;margin-bottom:12px}
+.diag-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+@media (max-width:720px){.diag-grid{grid-template-columns:1fr}}
+.subbox{border:2px solid #dceeff;border-radius:16px;padding:14px;background:#fbfdff}
+.subbox h3{margin:0 0 8px;font-size:1rem;color:var(--ink)}
+.checks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+@media (max-width:520px){.checks{grid-template-columns:repeat(3,1fr)}}
+.chk{border:2px solid var(--line);border-radius:12px;padding:9px 6px;text-align:center;background:#fff}
+.chk b{display:block;font-size:.92rem}
+.chk .mark{font-size:1.45rem;font-weight:800;line-height:1.2}
+.chk.yes{background:#e6fbf0;border-color:#8ee0b5}.chk.yes .mark{color:var(--ok)}
+.chk.no{background:#ffe9ef;border-color:#ffb3c7}.chk.no .mark{color:var(--no)}
+.stars{font-size:1.7rem;letter-spacing:3px;color:var(--star);text-shadow:0 2px 0 rgba(0,0,0,.08);vertical-align:middle}
+.stars .off{color:#dbeafe}
+.lv-meter{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}
+.lv-step{
+  text-align:center;padding:7px 4px;border-radius:10px;font-size:.78rem;font-weight:700;
+  background:#f1f5f9;color:#64748b;border:2px solid transparent;
+}
+.lv-step.active{background:var(--deepSoft);color:var(--deep);border-color:#c4b5fd}
+.lv-badge{
+  display:inline-block;padding:3px 10px;border-radius:99px;font-size:.82rem;font-weight:800;
+  background:var(--deepSoft);color:var(--deep);border:1.5px solid #c4b5fd;
+}
+.coach-box{
+  margin-top:10px;padding:12px 14px;border-radius:14px;
+  background:#fff8e1;border:2px solid #ffd166;font-size:.95rem;
+}
+.coach-box b{color:#b45309}
+.banner{background:#e6fbf0;border:2px solid #8ee0b5;color:#0e7a45;border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}
+
+/* Loading */
+.spin{display:inline-block;width:20px;height:20px;border:3px solid var(--line);border-top-color:var(--pri);border-radius:50%;animation:s 1s linear infinite;vertical-align:middle;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+
+/* Step 3: Cards */
+.bar{height:14px;background:#dff1ff;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffb703,#ff6b9d,#7c3aed);transition:width .35s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border-radius:99px;padding:4px 12px;font-size:.86rem;background:#fff;border:1.5px solid var(--line);box-shadow:none}
+.chip.ok{border-color:var(--ok);color:var(--ok);background:#e6fbf0;font-weight:700}
+.chip.deep{border-color:#c4b5fd;color:var(--deep);background:#faf5ff}
+.qcard{border:3px dashed #ff9f43;border-radius:18px;padding:18px;background:#fff8e1;margin:12px 0}
+.qcard.is-deep{border-color:#8b5cf6;background:#faf5ff}
+.qcard .tag{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:3px 12px;font-weight:700;font-size:.86rem}
+.qcard.is-deep .tag{background:var(--deep)}
+.qcard h3{margin:10px 0;font-size:1.2rem}
+.sugg-wrap{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sugg-btn{
+  background:#fff;color:var(--ink);border:1.5px solid #ffd166;
+  border-radius:99px;padding:5px 11px;font-size:.85rem;font-weight:600;box-shadow:none;
+}
+.qcard.is-deep .sugg-btn{border-color:#c4b5fd;color:#4c1d95}
+.hint-box{
+  margin-top:10px;padding:10px 12px;border-radius:12px;
+  background:#fff;border:1.5px solid #9ccfff;font-size:.9rem;color:var(--ink);
+}
+
+/* Step 4: Variants & Compare */
+.var-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:720px){.var-grid{grid-template-columns:1fr}}
+.vcard{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fbfdff;display:flex;flex-direction:column}
+.vcard.is-deep{border-color:#c4b5fd;background:#fcfaff}
+.vcard h4{margin:0 0 4px;font-size:1rem}
+.vcard .vdesc{font-size:.83rem;color:var(--sub);margin:0 0 8px}
+.vcard textarea{min-height:76px;font-size:.96rem;flex:1}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:680px){.cmp{grid-template-columns:1fr}}
+.col{border:2px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+.col.better{border-color:#a58bff;background:#fcfaff}
+.col h4{margin:0 0 6px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.col .q{font-weight:700;margin-bottom:8px;padding:8px 10px;border-radius:10px;background:#f4f8ff}
+.col.better .q{background:#f3e8ff}
+.col .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.col .a{font-size:.96rem;line-height:1.65}
+.col .a p{margin:0 0 8px}.col .a p:last-child{margin-bottom:0}
+.col .a ul{margin:4px 0 8px 18px;padding:0}
+.delta{
+  text-align:center;font-weight:800;font-size:1.05rem;margin-top:14px;
+  padding:12px;border-radius:14px;background:#fff3c4;border:2px solid #ffd166;
+}
+.diff-box{
+  margin-top:12px;padding:14px;border-radius:16px;
+  background:#f0fdf4;border:2px solid #86efac;
+}
+.diff-box h4{margin:0 0 6px;color:#166534;font-size:1rem}
+.diff-box ul{margin:0 0 0 18px;padding:0;font-size:.94rem}
+.follow-box{
+  margin-top:12px;padding:14px;border-radius:16px;
+  background:#f5f3ff;border:2px solid #c4b5fd;
+}
+.follow-box h4{margin:0 0 8px;color:#5b21b6;font-size:1rem}
+.follow-list{display:flex;flex-direction:column;gap:7px}
+.follow-btn{
+  text-align:left;background:#fff;color:var(--ink);border:1.5px solid #c4b5fd;
+  border-radius:12px;padding:9px 12px;font-size:.92rem;font-weight:600;box-shadow:none;
+}
+.follow-btn:hover{background:#ede9fe}
+
+/* Notes */
+.note-stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.stat-pill{background:#f0f8ff;border:1.5px solid #bfe3ff;border-radius:12px;padding:7px 12px;font-size:.88rem;font-weight:700}
+.note-tools{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.note-tools input{flex:1;min-width:180px}
+.nrow{list-style:none;border:2px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+.nhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nbtn{flex:1;min-width:200px;text-align:left;background:transparent;color:var(--ink);font-weight:600;padding:6px 8px;border-radius:10px;word-break:break-word;box-shadow:none}
+.nbtn:hover{background:var(--soft)}
+.nmeta{font-size:.82rem;color:var(--sub);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">
+    <h1>Question <span id="aiBadge" class="badge off">⚡ 로컬 연습 모드</span>
+      <small>막연한 질문을 입체 진단과 생각 점프 카드로 고차원 질문으로 업그레이드해요</small>
+    </h1>
+  </div>
+  <div class="hdr-ctrl">
+    <select id="levelSel" aria-label="질문 눈높이 선택">
+      <option value="elem" selected>초등 고학년 눈높이</option>
+      <option value="mid">중학생 눈높이</option>
+      <option value="high">고등·일반 눈높이</option>
+    </select>
+    <button class="ghost" id="resetBtn" type="button">처음부터</button>
+  </div>
+</header>
+
+<div id="apiBar">
+  <label for="apiKeyIn">🔑 Gemini API 키</label>
+  <input type="password" id="apiKeyIn" placeholder="AIza... 형태의 Gemini API 키를 입력하세요" autocomplete="new-password">
+  <button type="button" id="toggleKeyBtn" class="ghost mini">표시</button>
+  <button type="button" id="connectKeyBtn" class="mini">연결</button>
+  <button type="button" id="saveKeyBtn" class="ghost mini">저장</button>
+  <button type="button" id="clearKeyBtn" class="ghost mini">삭제</button>
+  <p class="api-note" id="apiStatus">Google AI Studio에서 발급받은 Gemini API 키를 입력하고 [연결]을 누르면 이번 사용 동안 AI가 연결됩니다. 계속 쓰려면 [저장]을 누르세요.</p>
+</div>
+
+<section id="s1" class="panel">
+  <h2>① 어떤 것이 궁금한가요?</h2>
+  <p class="hint">검색하거나 물어보고 싶은 질문을 그대로 써 보세요. (단축키: Ctrl+Enter)</p>
+  <textarea id="qIn" placeholder="예) 독도에 대해 알려줘"></textarea>
+  <div class="samples">
+    <span class="lbl">예시로 시작하기:</span>
+    <button type="button" class="pill-btn sample-q">독도에 대해 알려줘</button>
+    <button type="button" class="pill-btn sample-q">기후 변화가 뭐야?</button>
+    <button type="button" class="pill-btn sample-q">인공지능은 왜 중요해?</button>
+  </div>
+  <div class="msg" id="m1" aria-live="polite"></div>
+  <div class="row"><button id="diagBtn" type="button">진단하기</button></div>
+</section>
+
+<section id="s2" class="panel hidden">
+  <h2>② 질문 진단</h2>
+  <div class="qshow" id="qShow"></div>
+  <div id="loading"><span class="spin"></span>질문을 살펴보는 중이에요</div>
+  <div id="diagBody" class="hidden">
+    <div class="diag-grid">
+      <div class="subbox">
+        <h3>1) 질문의 뼈대 (구체성)</h3>
+        <div class="checks" id="checks"></div>
+        <div>질문 점수 <span class="stars" id="stars1"></span> <span id="starScoreTxt" style="font-size:.88rem;color:var(--sub);font-weight:700"></span></div>
+      </div>
+      <div class="subbox">
+        <h3>2) 사고력 깊이 (질문 수준)</h3>
+        <div style="margin-bottom:6px"><span class="lv-badge" id="lvBadge1"></span></div>
+        <div class="lv-meter" id="lvMeter">
+          <div class="lv-step" data-lv="1">1. 사실 확인</div>
+          <div class="lv-step" data-lv="2">2. 원리·이해</div>
+          <div class="lv-step" data-lv="3">3. 비교·분석</div>
+          <div class="lv-step" data-lv="4">4. 비판·창의</div>
+        </div>
+        <div id="lvDesc" style="font-size:.86rem;color:var(--sub)"></div>
+      </div>
+    </div>
+    <div class="coach-box" id="coachBox"><b>🧭 Question 코치 진단:</b> <span id="coachMsg"></span></div>
+    <div class="banner hidden" id="goodBanner">이미 좋은 질문이에요</div>
+    <div class="row">
+      <button id="toCards" type="button">맞춤 되묻기 카드 받기</button>
+      <button id="skipToFinish" class="ghost" type="button">바로 질문 다듬기</button>
+    </div>
+  </div>
+</section>
+
+<section id="s3" class="panel hidden">
+  <h2>③ 되묻기 카드</h2>
+  <p class="hint">질문의 빈칸을 채우고(기본 카드), 한 단계 더 깊이 생각해 보는(생각 점프 카드) 단계예요.</p>
+  <div class="bar"><i id="bar"></i></div>
+  <div style="margin:6px 0;color:var(--sub);font-weight:600" id="progTxt"></div>
+  <div class="chips" id="chips"></div>
+  <div class="qcard" id="card">
+    <span class="tag" id="cTag"></span>
+    <h3 id="cQ"></h3>
+    <div class="sugg-wrap" id="cSuggs"></div>
+    <textarea id="cIn" style="min-height:76px" placeholder="내 생각을 써 보세요. 위 예시 칩을 눌러 시작해도 좋아요!"></textarea>
+    <div id="cHintBox" class="hint-box hidden"></div>
+    <div class="msg" id="m3" aria-live="polite"></div>
+    <div class="row">
+      <button id="okBtn" type="button">확인</button>
+      <button class="ghost" id="hintBtn" type="button">💡 힌트 보기</button>
+      <button class="ghost" id="skipBtn" type="button">건너뛰기</button>
+    </div>
+  </div>
+  <div class="row hidden" id="cardsEnd">
+    <button id="toFinish" type="button">질문 완성 화면으로 가기</button>
+  </div>
+</section>
+
+<section id="s4" class="panel hidden">
+  <h2>④ 질문 완성</h2>
+  <div class="row" style="margin-top:0">
+    <button id="mergeBtn" type="button">질문 합치기</button>
+  </div>
+  <div id="varBox" class="hidden">
+    <p class="hint" style="margin-top:12px">목적과 사고 전략에 따라 4가지 버전으로 다듬어 보았어요. 마음에 드는 것을 고치거나 [이 질문 고르기]를 눌러 보세요.</p>
+    <div class="var-grid" id="varList"></div>
+    <div class="msg" id="mV" aria-live="polite"></div>
+  </div>
+  <div id="draftBox" class="hidden">
+    <p class="hint" style="margin-top:12px">최종 업그레이드 질문이에요. 내 말투로 한 번 더 다듬은 뒤 [비교하기]를 눌러 보세요.</p>
+    <textarea id="draft"></textarea>
+    <div class="msg" id="m4" aria-live="polite"></div>
+    <div class="row">
+      <button id="cmpBtn" type="button">비교하기</button>
+      <button id="copyDraftBtn" class="ghost" type="button">질문 복사</button>
+    </div>
+  </div>
+  <div id="cmpBox" class="hidden">
+    <div class="cmp">
+      <div class="col">
+        <h4><span>처음 질문</span></h4>
+        <div class="q" id="q0"></div>
+        <div class="meta-row">
+          <span class="stars" id="st0"></span>
+          <span class="lv-badge" id="lv0"></span>
+        </div>
+        <div class="a" id="a0"></div>
+      </div>
+      <div class="col better">
+        <h4><span>업그레이드 질문</span></h4>
+        <div class="q" id="q1"></div>
+        <div class="meta-row">
+          <span class="stars" id="st1"></span>
+          <span class="lv-badge" id="lv1"></span>
+        </div>
+        <div class="a" id="a1"></div>
+      </div>
+    </div>
+    <div class="delta" id="delta"></div>
+    <div class="diff-box hidden" id="diffBox">
+      <h4>📊 AI 답변 변화 리포트</h4>
+      <div id="diffLoading" class="hidden"><span class="spin"></span>두 답변이 어떻게 달라졌는지 분석하는 중…</div>
+      <ul id="diffList"></ul>
+    </div>
+    <div class="follow-box hidden" id="followBox">
+      <h4>🚀 여기서 한 걸음 더! 이어지는 꼬리 질문</h4>
+      <p class="hint" style="margin-bottom:8px">마음에 드는 꼬리 질문을 클릭하면 입력창으로 가져가 탐구를 이어갈 수 있어요.</p>
+      <div class="follow-list" id="followList"></div>
+    </div>
+    <div class="row hidden" id="saveRow" style="justify-content:center">
+      <button id="saveBtn" type="button">노트에 저장</button>
+      <button id="copyBestBtn" class="ghost" type="button">업그레이드 질문 복사</button>
+    </div>
+    <div class="msg" id="m5" style="text-align:center" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="notes" class="panel">
+  <h2>📒 나의 질문 성장 노트</h2>
+  <div id="noteStats" class="note-stats hidden"></div>
+  <div id="noteTools" class="note-tools hidden">
+    <input type="search" id="noteSearch" placeholder="저장한 질문 검색…" aria-label="질문 노트 검색">
+    <button type="button" id="exportBtn" class="ghost">전체 복사(내보내기)</button>
+  </div>
+  <p class="hint" id="noteEmpty">아직 저장한 질문이 없어요. 비교하기 화면에서 [노트에 저장]을 눌러 나만의 질문 기록을 모아 보세요.</p>
+  <ul id="noteList" style="padding:0;margin:0"></ul>
+</section>
+</div>
+
+<script>
+var EL=[["who","누가"],["when","언제"],["where","어디서"],["why","왜"],["what","무엇을"]];
+var FALL_Q={
+  who:"누구와 관련된 이야기가 궁금한가요?",
+  when:"어느 때(시대, 날짜, 상황)가 궁금한가요?",
+  where:"어디에서 일어난 일이 궁금한가요?",
+  why:"왜 그런지 이유나 원인이 궁금한가요?",
+  what:"무엇이 가장 궁금한가요?"
+};
+var FALL_SUGGS={
+  who:["우리나라 사람","전문가·연구자","학생·시민"],
+  when:["오늘날(현재)","과거 역사 속","앞으로 10년 뒤"],
+  where:["우리나라","전 세계","우리 주변 생활 속"],
+  why:["생겨난 이유","중요한 까닭","변화하게 된 원인"],
+  what:["핵심 원리","대표적인 특징","구체적인 사례"]
+};
+var LEVEL_CFG={
+  elem:{label:"초등학교 5~6학년",tone:"초등학교 5~6학년이 이해할 수 있게 쉽고 친근한 말로",ansLen:"4~5문장",hintPrefix:"쉬운 말로 풀어보면, "},
+  mid:{label:"중학생",tone:"중학생 눈높이에 맞게 핵심 개념과 원리를 중심으로 명확하게",ansLen:"5~6문장",hintPrefix:"핵심 개념을 짚어보면, "},
+  high:{label:"고등학생 및 성인",tone:"고등학생 이상 독자 수준에 맞게 배경, 인과관계, 다각적 관점을 논리적으로",ansLen:"5~7문장",hintPrefix:"맥락과 관점을 넓혀보면, "}
+};
+var LV_INFO={
+  1:{name:"Lv.1 사실 확인",desc:"단순한 정보, 정의, 사실을 묻는 단계예요."},
+  2:{name:"Lv.2 원리·이해",desc:"이유, 작동 원리, 과정을 이해하려는 단계예요."},
+  3:{name:"Lv.3 비교·분석",desc:"둘 이상의 관점, 차이, 원인-결과 영향을 분석하는 단계예요."},
+  4:{name:"Lv.4 비판·창의·적용",desc:"가정('만약에'), 해결책, 가치 판단까지 확장하는 고차원 단계예요."}
+};
+var STORAGE_KEY="question_app_notes_v1";
+var KEY_STORAGE="question_gemini_api_key_v2";
+var LEGACY_KEY_STORAGE="question_gemini_api_key";
+var GEMINI_MODEL="gemini-3.5-flash-lite";
+var ACTIVE_MODEL=GEMINI_MODEL;
+var GEMINI_TIMEOUT_MS=30000;
+var MEM_KEY="";
+var CONNECTED_KEY="";
+var MEM_NOTES=null;
+
+var S={runId:0,q:"",res:null,deck:[],idx:0,answers:{},done:{},ans:0,cmp:null};
+function $(i){return document.getElementById(i)}
+function cfg(){return LEVEL_CFG[$("levelSel").value]||LEVEL_CFG.elem}
+function nm(k){for(var i=0;i<EL.length;i++)if(EL[i][0]===k)return EL[i][1];return k}
+function count(r){return EL.filter(function(e){return !!(r&&r[e[0]])}).length}
+function starN(n){return n>=3?3:(n===2?2:1)}
+function clampLv(v){var n=parseInt(v,10);return (n>=1&&n<=4)?n:1}
+function starHtml(el,k){
+  var s=Math.max(0,Math.min(3,k||0));
+  el.textContent="";
+  for(var i=0;i<3;i++){var sp=document.createElement("span");sp.textContent="★";if(i>=s)sp.className="off";el.appendChild(sp)}
+}
+function starTxt(n){var s=Math.max(0,Math.min(3,n||0));return "★".repeat(s)+"☆".repeat(3-s)}
+
+/* Gemini API 키 관리 및 호출 헬퍼 */
+function cleanKey(val){
+  return String(val||"").replace(/["'\s]/g,"").trim();
+}
+function readStoredKey(){
+  try{
+    var s=(localStorage.getItem(KEY_STORAGE)||"").trim();
+    return s||(MEM_KEY||"").trim();
+  }catch(e){return (MEM_KEY||"").trim()}
+}
+function persistKey(val){
+  var k=cleanKey(val);
+  MEM_KEY=k;
+  try{
+    localStorage.removeItem(LEGACY_KEY_STORAGE);
+    if(k)localStorage.setItem(KEY_STORAGE,k);
+    else localStorage.removeItem(KEY_STORAGE);
+  }catch(e){}
+}
+function getApiKey(){
+  var inp=$("apiKeyIn");
+  if(inp)return cleanKey(inp.value);
+  return readStoredKey();
+}
+function updateAiBadge(state,msg){
+  var b=$("aiBadge");
+  b.classList.remove("on","off");
+  if(state==="on"){
+    b.classList.add("on");
+    b.textContent="✨ Gemini AI 연결됨";
+  }else if(state==="err"){
+    b.classList.add("off");
+    b.textContent="⚠️ API 키 확인 필요";
+  }else{
+    b.classList.add("off");
+    b.textContent="⚡ 로컬 연습 모드";
+  }
+  if(msg)$("apiStatus").textContent=msg;
+}
+function formatGeminiError(status,rawMsg,modelName){
+  var m=String(rawMsg||"");
+  var mdl=modelName||ACTIVE_MODEL;
+  if(status===400&&/API[_ ]?KEY/i.test(m))return "Google AI Studio API 키(AIza...)가 올바르지 않습니다. 앞뒤 공백 없이 다시 복사해 주세요.";
+  if(status===403&&/referr?er/i.test(m))return "API 키에 웹사이트(HTTP 리퍼러) 제한이 걸려 있습니다. Google AI Studio 또는 Cloud 콘솔에서 제한을 해제해 주세요.";
+  if(status===403)return "이 API 키에 Gemini API 사용 권한이 없거나 제한되었습니다.";
+  if(status===404)return "모델("+mdl+")을 찾을 수 없습니다. API 키의 사용 가능 모델 또는 모델명을 확인해 주세요.";
+  if(status===429)return "요청 한도(할당량)를 초과했거나 무료 등급에서 제한된 모델입니다. 잠시 후 다시 시도해 주세요.";
+  if(status>=500)return "Gemini 서버가 일시적으로 불안정합니다. 잠시 후 다시 시도해 주세요.";
+  return "API 오류 ("+status+") "+(m||"");
+}
+function extractPartsText(data){
+  var cand=data&&data.candidates&&data.candidates[0];
+  var parts=(cand&&cand.content&&Array.isArray(cand.content.parts))?cand.content.parts:[];
+  var normal=parts.filter(function(p){return p&&!p.thought&&typeof p.text==="string"}).map(function(p){return p.text}).join("");
+  if(normal.trim())return normal.trim();
+  var any=parts.filter(function(p){return p&&typeof p.text==="string"}).map(function(p){return p.text}).join("");
+  return any.trim();
+}
+async function fetchWithTimeout(url,options){
+  var ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  var timer=ctrl?setTimeout(function(){ctrl.abort()},GEMINI_TIMEOUT_MS):null;
+  try{
+    var opts=Object.assign({},options||{});
+    if(ctrl)opts.signal=ctrl.signal;
+    return await fetch(url,opts);
+  }catch(e){
+    if(e&&e.name==="AbortError")throw new Error("응답 시간이 초과되었습니다. 네트워크 상태를 확인해 주세요.");
+    throw new Error("네트워크 연결에 실패했습니다. 인터넷 연결이나 브라우저 차단을 확인해 주세요.");
+  }finally{
+    if(timer)clearTimeout(timer);
+  }
+}
+async function listCandidateModels(key){
+  var url="https://generativelanguage.googleapis.com/v1beta/models?key="+encodeURIComponent(key);
+  var res=await fetchWithTimeout(url,{method:"GET"});
+  if(!res.ok){
+    var errTxt="";
+    try{var ej=await res.json();errTxt=(ej.error&&ej.error.message)||""}catch(e){}
+    throw new Error(formatGeminiError(res.status,errTxt,ACTIVE_MODEL));
+  }
+  var data=await res.json();
+  var list=(data&&Array.isArray(data.models))?data.models:[];
+  var names=list.filter(function(m){
+    var methods=Array.isArray(m.supportedGenerationMethods)?m.supportedGenerationMethods:[];
+    var id=String(m.name||"").replace(/^models\//,"");
+    if(methods.indexOf("generateContent")<0)return false;
+    if(!/^gemini-/i.test(id))return false;
+    if(/embedding|imagen|veo|tts|aqa|robotics|computer-use|image|audio|live|dialog|customtools/i.test(id))return false;
+    return true;
+  }).map(function(m){return String(m.name||"").replace(/^models\//,"")});
+  function score(id){
+    if(id===GEMINI_MODEL)return 1000;
+    var s=0;
+    if(/flash-lite/i.test(id))s+=300;
+    else if(/flash/i.test(id))s+=200;
+    else if(/pro/i.test(id))s+=100;
+    if(/latest/i.test(id))s+=20;
+    if(/exp|preview/i.test(id))s-=10;
+    var ver=id.match(/gemini-(\d+(?:\.\d+)?)/i);
+    if(ver)s+=parseFloat(ver[1])*10;
+    return s;
+  }
+  names.sort(function(a,b){return score(b)-score(a)});
+  return names;
+}
+
+async function requestGenerateContent(modelName,key,prompt,asJson){
+  var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(modelName)+":generateContent?key="+encodeURIComponent(key);
+  var body={contents:[{parts:[{text:prompt}]}]};
+  if(asJson){
+    body.generationConfig={responseMimeType:"application/json"};
+  }
+  var res=await fetchWithTimeout(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(body)
+  });
+  if(!res.ok){
+    var errTxt="";
+    try{var ej=await res.json();errTxt=(ej.error&&ej.error.message)||""}catch(e){}
+    if(asJson&&res.status===400&&/response_?mime_?type|json/i.test(errTxt)){
+      return await requestGenerateContent(modelName,key,prompt,false);
+    }
+    var err=new Error(formatGeminiError(res.status,errTxt,modelName));
+    err.status=res.status;
+    err.rawMsg=errTxt;
+    throw err;
+  }
+  var data=await res.json();
+  if(data&&data.promptFeedback&&data.promptFeedback.blockReason){
+    throw new Error("안전 정책으로 응답이 제한되었습니다 ("+data.promptFeedback.blockReason+"). 질문을 다르게 표현해 보세요.");
+  }
+  var text=extractPartsText(data);
+  if(!text){
+    var fin=data&&data.candidates&&data.candidates[0]&&data.candidates[0].finishReason;
+    throw new Error("AI가 빈 응답을 반환했습니다"+(fin?" ("+fin+")":"")+".");
+  }
+  return text;
+}
+
+async function callGeminiText(prompt,asJson,overrideKey){
+  var key=typeof overrideKey==="string"?cleanKey(overrideKey):getApiKey();
+  if(!key)return null;
+  try{
+    var okTxt=await requestGenerateContent(ACTIVE_MODEL,key,prompt,asJson);
+    CONNECTED_KEY=key;
+    return okTxt;
+  }catch(err){
+    var canSwitch=err&&(err.status===404||err.status===429||(err.status===400&&/model|not found|not supported/i.test(err.rawMsg||"")));
+    if(!canSwitch)throw err;
+    var candidates=await listCandidateModels(key);
+    var lastErr=err;
+    for(var i=0;i<candidates.length&&i<8;i++){
+      var cand=candidates[i];
+      if(cand===ACTIVE_MODEL)continue;
+      try{
+        var txt=await requestGenerateContent(cand,key,prompt,asJson);
+        ACTIVE_MODEL=cand;
+        CONNECTED_KEY=key;
+        return txt;
+      }catch(e2){
+        lastErr=e2;
+      }
+    }
+    throw lastErr;
+  }
+}
+
+async function callGeminiJson(prompt,overrideKey){
+  var raw=await callGeminiText(prompt,true,overrideKey);
+  if(!raw)return null;
+  var cleaned=raw.replace(/^```(?:json)?\s*/i,"").replace(/```\s*$/,"").trim();
+  try{
+    return JSON.parse(cleaned);
+  }catch(e){
+    var first=cleaned.indexOf("{");
+    var last=cleaned.lastIndexOf("}");
+    if(first>=0&&last>first){
+      return JSON.parse(cleaned.slice(first,last+1));
+    }
+    throw new Error("AI 응답 형식을 해석하지 못했습니다.");
+  }
+}
+
+async function verifyKeyConnection(val){
+  var key=cleanKey(val);
+  ACTIVE_MODEL=GEMINI_MODEL;
+  await callGeminiText('확인 응답으로 OK만 짧게 출력하세요.',false,key);
+  MEM_KEY=key;
+  CONNECTED_KEY=key;
+  return ACTIVE_MODEL;
+}
+
+(function initApiBar(){
+  try{localStorage.removeItem(LEGACY_KEY_STORAGE)}catch(e){}
+  var saved=readStoredKey();
+  if(saved){
+    MEM_KEY=saved;
+    $("apiKeyIn").value=saved;
+    updateAiBadge("on","저장된 Gemini API 키가 준비되어 있어요. 바로 사용하거나 [연결]을 눌러 상태를 확인할 수 있습니다.");
+  }else{
+    $("apiKeyIn").value="";
+    updateAiBadge("off");
+  }
+  $("toggleKeyBtn").onclick=function(){
+    var inp=$("apiKeyIn");
+    var show=inp.type==="password";
+    inp.type=show?"text":"password";
+    $("toggleKeyBtn").textContent=show?"숨김":"표시";
+  };
+  $("apiKeyIn").addEventListener("input",function(){
+    var val=cleanKey($("apiKeyIn").value);
+    if(!val){
+      CONNECTED_KEY="";
+      updateAiBadge("off","API 키가 비어 있어 로컬 연습 모드로 동작합니다.");
+    }else if(val===CONNECTED_KEY){
+      updateAiBadge("on","✨ Gemini AI 연결됨 (모델: "+ACTIVE_MODEL+")");
+    }else{
+      updateAiBadge("off","새 API 키가 입력되었어요. [연결]을 눌러 연결 상태를 확인해 보세요.");
+    }
+  });
+  $("apiKeyIn").addEventListener("keydown",function(e){
+    if(e.key==="Enter"){e.preventDefault();$("connectKeyBtn").click()}
+  });
+  $("connectKeyBtn").onclick=async function(){
+    var val=cleanKey($("apiKeyIn").value);
+    $("apiKeyIn").value=val;
+    if(!val){
+      updateAiBadge("off","API 키를 입력해 주세요.");
+      $("apiKeyIn").focus();
+      return;
+    }
+    $("connectKeyBtn").disabled=true;
+    $("saveKeyBtn").disabled=true;
+    $("connectKeyBtn").textContent="연결 중…";
+    try{
+      var mdl=await verifyKeyConnection(val);
+      updateAiBadge("on","✨ Gemini AI 연결 성공! (모델: "+mdl+") 이번 사용 동안 AI가 활성화됩니다. 계속 보관하려면 [저장]을 누르세요.");
+    }catch(e){
+      CONNECTED_KEY="";
+      updateAiBadge("err","연결 실패: "+(e.message||"API 키나 네트워크를 확인해 주세요."));
+    }finally{
+      $("connectKeyBtn").disabled=false;
+      $("saveKeyBtn").disabled=false;
+      $("connectKeyBtn").textContent="연결";
+    }
+  };
+  $("saveKeyBtn").onclick=async function(){
+    var val=cleanKey($("apiKeyIn").value);
+    $("apiKeyIn").value=val;
+    if(!val){
+      updateAiBadge("off","저장할 API 키를 입력해 주세요.");
+      $("apiKeyIn").focus();
+      return;
+    }
+    $("saveKeyBtn").disabled=true;
+    $("connectKeyBtn").disabled=true;
+    $("saveKeyBtn").textContent="저장 중…";
+    try{
+      if(CONNECTED_KEY!==val){
+        await verifyKeyConnection(val);
+      }
+      persistKey(val);
+      updateAiBadge("on","💾 API 키를 연결하고 이 브라우저에 저장했어요! (모델: "+ACTIVE_MODEL+")");
+    }catch(e){
+      CONNECTED_KEY="";
+      updateAiBadge("err","연결 확인 실패로 저장하지 않았어요: "+(e.message||"API 키나 네트워크를 확인해 주세요."));
+    }finally{
+      $("saveKeyBtn").disabled=false;
+      $("connectKeyBtn").disabled=false;
+      $("saveKeyBtn").textContent="저장";
+    }
+  };
+  $("clearKeyBtn").onclick=function(){
+    persistKey("");
+    CONNECTED_KEY="";
+    ACTIVE_MODEL=GEMINI_MODEL;
+    $("apiKeyIn").value="";
+    updateAiBadge("off","API 키가 삭제되어 로컬 연습 모드로 전환되었습니다.");
+  };
+})();
+
+/* 안전한 텍스트 렌더링 및 복사 헬퍼 */
+function appendInlineBold(parent,line){
+  var parts=line.split(/(\*\*[^*]+\*\*)/g);
+  parts.forEach(function(p){
+    if(p.length>4&&p.slice(0,2)==="**"&&p.slice(-2)==="**"){
+      var st=document.createElement("strong");st.textContent=p.slice(2,-2);parent.appendChild(st);
+    }else if(p){parent.appendChild(document.createTextNode(p))}
+  });
+}
+function renderRichText(el,text){
+  el.textContent="";
+  var lines=String(text||"").replace(/\r\n/g,"\n").split("\n");
+  var ul=null;
+  lines.forEach(function(raw){
+    var line=raw.trim();
+    if(!line){ul=null;return}
+    if(/^#{1,4}\s+/.test(line)){
+      ul=null;
+      var pH=document.createElement("p");
+      var st=document.createElement("strong");
+      st.textContent=line.replace(/^#{1,4}\s+/,"").replace(/\*\*/g,"");
+      pH.appendChild(st);
+      el.appendChild(pH);
+    }else if(/^[-*•]\s+/.test(line)||/^\d+[.)]\s+/.test(line)){
+      if(!ul){ul=document.createElement("ul");el.appendChild(ul)}
+      var li=document.createElement("li");
+      appendInlineBold(li,line.replace(/^([-*•]|\d+[.)])\s+/,""));
+      ul.appendChild(li);
+    }else{
+      ul=null;
+      var p=document.createElement("p");
+      appendInlineBold(p,line);
+      el.appendChild(p);
+    }
+  });
+  if(!el.childNodes.length)el.textContent=String(text||"");
+}
+async function copyText(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    try{await navigator.clipboard.writeText(txt);return true}catch(e){}
+  }
+  try{
+    var ta=document.createElement("textarea");
+    ta.value=txt;ta.style.position="fixed";ta.style.left="-9999px";
+    document.body.appendChild(ta);ta.select();
+    var ok=document.execCommand("copy");
+    document.body.removeChild(ta);
+    return !!ok;
+  }catch(e){return false}
+}
+
+function show(id){["s1","s2","s3","s4"].forEach(function(s){$(s).classList.toggle("hidden",s!==id)});window.scrollTo(0,0)}
+function reset(keepInput){
+  S={runId:(S.runId||0)+1,q:"",res:null,deck:[],idx:0,answers:{},done:{},ans:0,cmp:null};
+  if(!keepInput)$("qIn").value="";
+  ["cIn","draft"].forEach(function(i){$(i).value=""});
+  ["m1","m3","mV","m4","m5"].forEach(function(i){$(i).textContent="";$(i).style.color=""});
+  ["varList","diffList","followList","cSuggs"].forEach(function(i){$(i).textContent=""});
+  ["varBox","draftBox","cmpBox","cardsEnd","saveRow","cHintBox","diffBox","followBox"].forEach(function(i){$(i).classList.add("hidden")});
+  $("diagBtn").disabled=false;$("diagBtn").textContent="진단하기";
+  $("okBtn").disabled=false;$("okBtn").textContent="확인";
+  $("mergeBtn").disabled=false;$("mergeBtn").textContent="질문 합치기";$("mergeBtn").classList.remove("hidden");
+  $("cmpBtn").disabled=false;$("cmpBtn").textContent="비교하기";
+  $("saveBtn").disabled=false;$("saveBtn").textContent="노트에 저장";
+  show("s1");
+}
+
+/* 1단계: 질문 유효성 판별 */
+function localIsQ(q){
+  var clean=q.replace(/\s/g,"");
+  if(clean.length<2)return false;
+  if(!/[가-힣a-zA-Z]{2,}/.test(q))return false;
+  if(/^(.)\1+$/.test(clean))return false;
+  return true;
+}
+
+/* 2단계: 질문 입체 분석 */
+function localLevel(q){
+  if(/만약|어떻게 하면|해결|대안|비판|타당|가치|우리 생활|앞으로|미래/.test(q))return 4;
+  if(/차이|비교|공통점|영향|관계|변화|입장|장단점|결과/.test(q))return 3;
+  if(/왜|이유|까닭|원리|과정|원인|어떻게/.test(q))return 2;
+  return 1;
+}
+function cleanTopic(q){
+  return q.replace(/(에 대해|에 관해)?\s*(알려\s*줘|알려줄래|알려주세요|뭐야\??|왜 중요해\??)[.?!]*$/,"").trim()||"이 주제";
+}
+function localAnalyze(q,withCards){
+  var t={
+    who:/누가|누구|사람|왕|장군|학생|선생|위인|가족|친구|과학자|시민|전문가/,
+    when:/언제|\d+\s*년|세기|시대|옛날|오늘|현대|미래|때|전쟁|날|최근/,
+    where:/어디|에서|지역|나라|섬|도시|곳|마을|세계|한국|지구/,
+    why:/왜|이유|때문|까닭|원인|목적|배경/,
+    what:/무엇|뭐|어떤|무슨|방법|특징|종류|역사|원리|영향|차이|해결/
+  };
+  var r={isQuestion:true,cards:{},deepCards:[],aiError:""};
+  EL.forEach(function(e){r[e[0]]=t[e[0]].test(q)});
+  r.level=localLevel(q);
+  var cnt=count(r);
+  var topic=cleanTopic(q);
+  r.levelReason=cnt<=1
+    ?"'"+topic+"'에 대한 대상이나 맥락이 아직 적어서 "+LV_INFO[r.level].name+" 수준에 머물러 있어요. 구체적 요소와 '왜·어떻게'를 더하면 훨씬 깊어져요."
+    :"기본 요소 "+cnt+"개가 들어 있는 "+LV_INFO[r.level].name+" 질문이에요. 비교나 가정('만약 ~라면')을 더하면 고차원 질문이 돼요.";
+  if(withCards){
+    EL.forEach(function(e){
+      if(!r[e[0]]){
+        var customQ=FALL_Q[e[0]];
+        if(e[0]==="who")customQ="'"+topic+"'에서 누구와 관련된 것이 궁금한가요?";
+        else if(e[0]==="when")customQ="'"+topic+"'에서 언제(어느 시기·상황)가 궁금한가요?";
+        else if(e[0]==="where")customQ="'"+topic+"'에서 어디(어느 장소·지역)가 궁금한가요?";
+        else if(e[0]==="why")customQ="'"+topic+"'에서 어떤 이유나 원인이 궁금한가요?";
+        else if(e[0]==="what")customQ="'"+topic+"'에서 무엇이 궁금한가요?";
+        r.cards[e[0]]={q:customQ,suggs:FALL_SUGGS[e[0]],hint:cfg().hintPrefix+"구체적인 대상, 시기, 장소를 떠올려 한 단어나 짧은 구절로 써 보세요."};
+      }
+    });
+    r.deepCards=[
+      {
+        tag:"비교·관점",
+        q:"'"+topic+"'에 대해 서로 다른 입장이나 과거와 현재 중 비교해 보고 싶은 점이 있나요?",
+        suggs:["과거와 현재의 변화","장점과 걱정되는 점","두 입장의 차이"],
+        hint:"비교하고 싶은 두 가지를 적어 보면 분석적인 질문이 만들어져요."
+      },
+      {
+        tag:"가정·적용",
+        q:"만약 '"+topic+"'이(가) 지금과 달랐다면 우리 생활이나 미래가 어떻게 달라질지 궁금한 점이 있나요?",
+        suggs:["우리 일상생활의 변화","문제 해결 방법","앞으로 우리가 할 일"],
+        hint:"'만약 ~라면?' 하고 떠올렸을 때 가장 알고 싶은 결과를 적어 보세요."
+      }
+    ];
+  }
+  return r;
+}
+
+async function analyze(q,withCards){
+  if(!getApiKey())return localAnalyze(q,withCards);
+  var c=cfg();
+  try{
+    var prompt='학습자 수준('+c.label+')의 질문을 입체 분석하여 JSON만 출력하세요.\n'
+      +'입력: '+JSON.stringify(q)+'\n'
+      +'0) isQuestion: 질문 또는 궁금한 것을 묻는 요청이면 true (예: "독도에 대해 알려줘", "기후 변화의 원인은?"). 자음/모음만 있는 글, 의미 없는 문자열, 단순 인사는 false.\n'
+      +'1) who(누가), when(언제), where(어디서), why(왜), what(무엇을) 5요소가 질문에 구체적으로 드러나 있으면 true, 막연하면("알려줘" 등) false.\n'
+      +'2) level: 블룸 사고력 기반 질문 수준 1~4 정수 (1=단순 사실 확인, 2=이유·원리·과정 이해, 3=비교·분석·인과관계, 4=비판·가정·창의적 해결·적용).\n'
+      +'3) levelReason: 왜 이 점수인지 + 더 좋은 질문이 되기 위한 코칭 1~2문장('+c.label+' 눈높이).';
+    if(withCards){
+      prompt+='\n4) cards: false인 요소마다 { "q": "되묻기 질문 1문장", "suggs": ["짧은 예시1","짧은 예시2","짧은 예시3"], "hint": "도움 힌트 1문장" }. 중요: 학생에게 정답을 시험하듯 묻지 말고("이유가 무엇일까요?" 금지), 학생이 AI에게 어떤 것을 더 궁금해하고 알고 싶은지 물어야 합니다(예: "독도에서 무엇이 궁금한가요?", "독도에서 어떤 이유나 원인이 궁금한가요?", "독도에서 어느 시기가 궁금한가요?").\n'
+        +'5) deepCards: 질문의 사고력을 높이는 고차원 생각 점프 카드 2개 배열. 각 항목은 {"tag":"비교·관점"|"가정·상상"|"원인·영향"|"적용·해결", "q":"학생이 더 깊이 비교·가정·해결해 보고 싶은 점을 묻는 1문장("~궁금한 점이 있나요?")", "suggs":["짧은 방향1","짧은 방향2","짧은 방향3"], "hint":"생각 실마리 1문장"}.\n'
+        +'형식: {"isQuestion":true,"who":false,"when":false,"where":false,"why":false,"what":false,"level":1,"levelReason":"...","cards":{"who":{"q":"...","suggs":["..."],"hint":"..."}},"deepCards":[{"tag":"비교·관점","q":"...","suggs":["..."],"hint":"..."}]}';
+    }else{
+      prompt+='\n형식: {"isQuestion":true,"who":false,"when":false,"where":false,"why":false,"what":false,"level":1,"levelReason":"..."}';
+    }
+    var r=await callGeminiJson(prompt);
+    if(!r||typeof r!=="object")return localAnalyze(q,withCards);
+    updateAiBadge("on");
+    if(withCards&&r.isQuestion===false)return {isQuestion:false};
+    var out={isQuestion:true,cards:{},deepCards:[],aiError:""};
+    EL.forEach(function(e){out[e[0]]=!!r[e[0]]});
+    out.level=clampLv(r.level);
+    out.levelReason=(typeof r.levelReason==="string"&&r.levelReason.trim())?r.levelReason.trim():localAnalyze(q,false).levelReason;
+    if(withCards){
+      var rawC=(r.cards&&typeof r.cards==="object")?r.cards:{};
+      EL.forEach(function(e){
+        if(!out[e[0]]){
+          var item=rawC[e[0]];
+          if(item&&typeof item==="object"&&item.q){
+            out.cards[e[0]]={
+              q:String(item.q),
+              suggs:Array.isArray(item.suggs)?item.suggs.slice(0,3).map(String):FALL_SUGGS[e[0]],
+              hint:item.hint?String(item.hint):"핵심 단어나 짧은 구절로 적어 보세요."
+            };
+          }else{
+            out.cards[e[0]]={q:FALL_Q[e[0]],suggs:FALL_SUGGS[e[0]],hint:"핵심 단어나 짧은 구절로 적어 보세요."};
+          }
+        }
+      });
+      if(Array.isArray(r.deepCards)&&r.deepCards.length){
+        out.deepCards=r.deepCards.slice(0,2).filter(function(d){return d&&d.q}).map(function(d){
+          return {
+            tag:String(d.tag||"생각 점프"),
+            q:String(d.q),
+            suggs:Array.isArray(d.suggs)?d.suggs.slice(0,3).map(String):[],
+            hint:d.hint?String(d.hint):"원인, 비교, 가정('만약에') 중 하나를 떠올려 보세요."
+          };
+        });
+      }
+      if(!out.deepCards.length)out.deepCards=localAnalyze(q,true).deepCards;
+    }
+    return out;
+  }catch(err){
+    var errMsg=(err&&err.message)||"알 수 없는 오류";
+    updateAiBadge("err","Gemini 호출 오류로 로컬 모드로 분석했어요: "+errMsg);
+    var fb=localAnalyze(q,withCards);
+    fb.aiError=errMsg;
+    return fb;
+  }
+}
+
+/* 질문에 대한 AI 답변 생성 */
+function localAnswer(q,res){
+  var topic=cleanTopic(q);
+  var n=count(res);
+  var lv=(res&&res.level)||1;
+  var parts=[];
+  parts.push("**"+topic+"**에 대해 살펴보면, 질문의 초점이 **"+LV_INFO[lv].name+"**에 맞춰져 있어요.");
+  if(n>=3){
+    parts.push("- **구체성:** 질문에 5요소 중 **"+n+"개**가 담겨 있어 무엇을 묻는지 방향이 비교적 뚜렷합니다.");
+  }else{
+    parts.push("- **구체성:** 질문에 5요소 중 **"+n+"개**만 나타나 있어, 시기·장소·이유를 덧붙이면 답이 훨씬 풍성해집니다.");
+  }
+  parts.push("- **안내:** 상단에서 Gemini API 키를 연결하면 실제 AI가 생성한 깊이 있는 설명을 비교할 수 있어요.");
+  return parts.join("\n");
+}
+
+async function askGemini(q,res){
+  if(!getApiKey())return {ok:true,text:localAnswer(q,res),err:""};
+  var c=cfg();
+  try{
+    var txt=await callGeminiText(c.tone+" 핵심을 짚어 "+c.ansLen+" 정도로 명확하고 구조화해 답해 주세요. 필요하면 짧은 불릿(- )이나 **강조**를 써도 좋아요.\n질문: "+q,false);
+    updateAiBadge("on");
+    return {ok:true,text:txt||"답변이 비어 있어요.",err:""};
+  }catch(e){
+    var msg=(e&&e.message)||"API 키와 네트워크를 확인해 주세요.";
+    updateAiBadge("err","AI 답변 생성 오류: "+msg);
+    return {ok:false,text:"⚠️ AI 답변을 불러오지 못했어요 ("+msg+")\n\n"+localAnswer(q,res),err:msg};
+  }
+}
+
+function renderDiagnosis(r){
+  var box=$("checks");box.textContent="";
+  EL.forEach(function(e){
+    var d=document.createElement("div");d.className="chk "+(r[e[0]]?"yes":"no");
+    var b=document.createElement("b");b.textContent=e[1];
+    var m=document.createElement("span");m.className="mark";m.textContent=r[e[0]]?"✓":"✗";
+    d.appendChild(b);d.appendChild(m);box.appendChild(d);
+  });
+  var n=count(r),sn=starN(n);
+  starHtml($("stars1"),sn);
+  $("starScoreTxt").textContent="("+sn+"/3 · 5요소 중 "+n+"개)";
+  var lv=r.level||1;
+  $("lvBadge1").textContent=LV_INFO[lv].name;
+  $("lvDesc").textContent=LV_INFO[lv].desc;
+  var steps=$("lvMeter").querySelectorAll(".lv-step");
+  steps.forEach(function(st){st.classList.toggle("active",parseInt(st.dataset.lv,10)===lv)});
+  $("coachMsg").textContent=r.aiError?(r.levelReason+" (⚠️ Gemini 오류로 로컬 진단 사용: "+r.aiError+")"):r.levelReason;
+  $("goodBanner").classList.toggle("hidden",n<3);
+}
+
+/* 예시 질문 클릭 & 단축키 */
+document.querySelectorAll(".sample-q").forEach(function(btn){
+  btn.onclick=function(){$("qIn").value=btn.textContent;$("qIn").focus()};
+});
+$("qIn").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){$("diagBtn").click()}});
+$("cIn").addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){$("okBtn").click()}});
+$("resetBtn").onclick=function(){reset(false)};
+
+$("diagBtn").onclick=async function(){
+  var q=$("qIn").value.trim();
+  if(q.length<=2){$("m1").textContent="질문을 조금 더 써주세요";return}
+  if(!localIsQ(q)){$("m1").textContent="궁금한 내용을 질문 형태로 입력해 주세요.";return}
+  var myRun=S.runId;
+  $("m1").textContent="";
+  S.q=q;$("qShow").textContent="내 질문: "+q;
+  show("s2");$("loading").classList.remove("hidden");$("diagBody").classList.add("hidden");
+  var r=await analyze(q,true);
+  if(myRun!==S.runId)return;
+  if(r&&r.isQuestion===false){
+    show("s1");
+    $("m1").textContent="궁금한 내용을 질문 형태로 입력해 주세요.";
+    return;
+  }
+  S.res=r;
+  renderDiagnosis(r);
+  $("loading").classList.add("hidden");$("diagBody").classList.remove("hidden");
+};
+
+function buildDeck(r){
+  var deck=[];
+  EL.forEach(function(e){
+    if(!r[e[0]]){
+      var c=(r.cards&&r.cards[e[0]])||{q:FALL_Q[e[0]],suggs:FALL_SUGGS[e[0]],hint:""};
+      deck.push({id:"b_"+e[0],key:e[0],kind:"basic",tag:e[1]+" 카드",q:c.q,suggs:c.suggs||[],hint:c.hint||""});
+    }
+  });
+  (r.deepCards||[]).forEach(function(d,i){
+    deck.push({id:"d_"+i,key:"deep_"+i,kind:"deep",tag:"🚀 생각 점프 · "+(d.tag||"확장"),q:d.q,suggs:d.suggs||[],hint:d.hint||""});
+  });
+  return deck;
+}
+
+$("toCards").onclick=function(){
+  S.deck=buildDeck(S.res);
+  if(!S.deck.length){toFinish(true);return}
+  S.idx=0;S.answers={};S.done={};S.ans=0;
+  renderChips();showCard();show("s3");
+};
+$("skipToFinish").onclick=function(){
+  S.deck=buildDeck(S.res);S.answers={};S.done={};S.ans=0;
+  toFinish(true);
+};
+
+/* 3단계: 카드 진행 */
+function renderChips(){
+  var c=$("chips");c.textContent="";
+  S.deck.forEach(function(card,i){
+    var sk=S.done[card.id]==="skip";
+    var ok=S.done[card.id]==="ok";
+    var el=document.createElement(sk?"button":"span");
+    el.className="chip"+(ok?" ok":"")+(card.kind==="deep"&&!ok?" deep":"");
+    el.textContent=card.tag+(ok?" 완료 ✓":(sk?" 건너뜀 · 다시 쓰기":""));
+    if(sk){
+      el.type="button";el.style.cursor="pointer";el.style.color="var(--ink)";el.style.fontWeight="700";
+      el.onclick=function(){S.idx=i;showCard()};
+    }
+    c.appendChild(el);
+  });
+  var tot=S.deck.length||1;
+  $("bar").style.width=(S.ans/tot*100)+"%";
+  $("progTxt").textContent="진행 "+S.ans+" / "+tot+" 카드 완료";
+}
+function showCard(){
+  if(S.idx>=S.deck.length){$("card").classList.add("hidden");$("cardsEnd").classList.remove("hidden");return}
+  $("card").classList.remove("hidden");$("cardsEnd").classList.add("hidden");
+  var card=S.deck[S.idx];
+  $("card").classList.toggle("is-deep",card.kind==="deep");
+  $("cTag").textContent=card.tag+" ("+(S.idx+1)+"/"+S.deck.length+")";
+  $("cQ").textContent=card.q;
+  var sg=$("cSuggs");sg.textContent="";
+  (card.suggs||[]).forEach(function(txt){
+    var b=document.createElement("button");b.type="button";b.className="sugg-btn";b.textContent="+ "+txt;
+    b.onclick=function(){
+      var cur=$("cIn").value.trim();
+      $("cIn").value=cur?(cur+", "+txt):txt;
+      $("cIn").focus();
+    };
+    sg.appendChild(b);
+  });
+  $("cIn").value=S.answers[card.id]||"";
+  $("m3").textContent="";
+  $("cHintBox").classList.add("hidden");$("cHintBox").textContent="";
+  $("cIn").focus();
+}
+function nextIdx(){for(var i=0;i<S.deck.length;i++)if(!S.done[S.deck[i].id])return i;return S.deck.length}
+
+function localAnsOk(a){
+  var clean=a.replace(/\s/g,"");
+  if(!/[가-힣a-zA-Z0-9]/.test(a))return false;
+  if(/^(.)\1+$/.test(clean))return false;
+  if(/^[?？!！.]+$/.test(clean))return false;
+  return true;
+}
+async function answerOk(cq,a){
+  if(!localAnsOk(a))return false;
+  if(!getApiKey())return true;
+  try{
+    var r=await callGeminiJson('학생이 되묻기 카드에 쓴 답이 카드 질문에 어울리는 의미 있는 답인지 판단하고 JSON만 출력하세요.\n처음 질문: '+JSON.stringify(S.q)+'\n카드 질문: '+JSON.stringify(cq)+'\n학생 답: '+JSON.stringify(a)+'\n짧아도 뜻이 통하면 ok true. 자음/모음만 치거나 질문과 무관한 장난이면 false. 형식: {"ok":true}');
+    if(r&&typeof r.ok==="boolean"){updateAiBadge("on");return r.ok}
+  }catch(e){
+    updateAiBadge("err","카드 답변 확인 중 Gemini 오류: "+(e.message||""));
+  }
+  return true;
+}
+
+$("hintBtn").onclick=async function(){
+  var card=S.deck[S.idx];if(!card)return;
+  var myRun=S.runId;
+  var box=$("cHintBox");
+  box.classList.remove("hidden");
+  if(card.hint){box.textContent="💡 힌트: "+card.hint;return}
+  box.textContent="힌트를 만드는 중…";
+  try{
+    var t=await callGeminiText(cfg().tone+' 다음 질문 카드에 답하기 어려워하는 학생에게 짧은 힌트 1문장만 주세요.\n원래 질문: '+S.q+'\n카드 질문: '+card.q,false);
+    if(myRun!==S.runId)return;
+    if(t){updateAiBadge("on");box.textContent="💡 힌트: "+t;return}
+  }catch(e){
+    if(myRun!==S.runId)return;
+    updateAiBadge("err","힌트 생성 오류: "+(e.message||""));
+  }
+  box.textContent="💡 힌트: 길게 쓰지 않아도 괜찮아요. 가장 먼저 떠오르는 핵심 키워드나 이유 한 가지를 적어 보세요.";
+};
+
+$("okBtn").onclick=async function(){
+  var card=S.deck[S.idx];if(!card)return;
+  var myRun=S.runId;
+  var ans=$("cIn").value.trim();
+  if(!ans){
+    $("m3").textContent="답을 입력하세요";
+    return;
+  }
+  $("okBtn").disabled=true;$("okBtn").textContent="확인 중…";
+  var valid=await answerOk(card.q,ans);
+  if(myRun!==S.runId)return;
+  $("okBtn").disabled=false;$("okBtn").textContent="확인";
+  if(!valid){
+    $("m3").textContent="한두 단어나 짧은 문장이라도 질문에 어울리는 생각을 적어 주세요.";
+    return;
+  }
+  $("m3").textContent="";
+  if(S.done[card.id]!=="ok")S.ans++;
+  S.answers[card.id]=ans;
+  S.done[card.id]="ok";
+  renderChips();
+  S.idx=nextIdx();
+  showCard();
+};
+
+$("skipBtn").onclick=function(){
+  var card=S.deck[S.idx];if(!card)return;
+  if(S.done[card.id]==="ok")S.ans=Math.max(0,S.ans-1);
+  delete S.answers[card.id];
+  S.done[card.id]="skip";
+  renderChips();
+  S.idx=nextIdx();
+  showCard();
+};
+
+$("toFinish").onclick=function(){toFinish(false)};
+
+function toFinish(skippedAll){
+  show("s4");
+  $("varBox").classList.add("hidden");
+  $("draftBox").classList.add("hidden");
+  $("cmpBox").classList.add("hidden");
+  $("mV").textContent="";$("m4").textContent="";$("m5").textContent="";
+  $("mergeBtn").classList.remove("hidden");
+  $("mergeBtn").disabled=false;
+  $("mergeBtn").textContent=skippedAll?"AI로 추천 질문 4가지 만들기":"질문 합치기";
+  if(skippedAll){
+    var topic=cleanTopic(S.q);
+    $("draft").value="'"+topic+"'이(가) 우리 생활과 사회에서 갖는 의미와 이유를 쉽게 알려주세요.";
+    $("draftBox").classList.remove("hidden");
+  }
+}
+
+/* 4단계: 4가지 질문 버전 생성 (Gemini AI + 로컬 fallback) */
+function localVariants(){
+  var topic=cleanTopic(S.q);
+  var bits=[];
+  S.deck.forEach(function(card){
+    var val=(S.answers[card.id]||"").trim();
+    if(val)bits.push(card.tag.replace(/^🚀\s*생각\s*점프\s*·\s*/,"")+": "+val);
+  });
+  var ctx=bits.length?" ("+bits.slice(0,3).join(", ")+")":"";
+  return [
+    {title:"1. 핵심 이해형",desc:"배경과 원리를 차근차근 파악할 때 좋아요.",deep:false,q:topic+ctx+"의 핵심 원리와 생기게 된 이유를 알려주세요."},
+    {title:"2. 비교·분석형",desc:"차이나 장단점, 변화를 비교할 때 좋아요.",deep:true,q:topic+ctx+"에서 서로 다른 관점이나 과거와 현재의 차이는 무엇인가요?"},
+    {title:"3. 가정·상상형",desc:"'만약 ~라면?'으로 사고를 넓힐 때 좋아요.",deep:true,q:"만약 "+topic+ctx+"에 변화가 생긴다면, 우리 주변에는 어떤 영향이 나타날까요?"},
+    {title:"4. 실천·해결형",desc:"우리가 할 수 있는 행동이나 대안을 찾을 때 좋아요.",deep:true,q:topic+ctx+"과 관련해 더 나은 해결책이나 우리가 실천할 수 있는 점은 무엇일까요?"}
+  ];
+}
+
+async function buildVariants(){
+  if(!getApiKey())return {variants:localVariants(),aiError:""};
+  var c=cfg();
+  var notes=[];
+  S.deck.forEach(function(card){
+    var val=(S.answers[card.id]||"").trim();
+    if(val)notes.push("- "+card.tag+" ("+card.q+"): "+val);
+  });
+  try{
+    var prompt='학습자 수준('+c.label+')에 맞게 처음 질문과 학생이 되묻기 카드에 적은 생각을 자연스럽게 합쳐 4가지 유형의 완성된 질문을 만들고 JSON만 출력하세요.\n'
+      +'처음 질문: '+JSON.stringify(S.q)+'\n'
+      +'학생이 추가한 생각:\n'+(notes.length?notes.join("\n"):"(추가 입력 없음 - 처음 질문을 바탕으로 4가지 사고 유형으로 확장)")+'\n'
+      +'4가지 유형: 1) 핵심 이해형(deep:false), 2) 비교·분석형(deep:true), 3) 가정·상상형(deep:true), 4) 실천·해결형(deep:true).\n'
+      +'형식: {"variants":[{"title":"1. 핵심 이해형","desc":"짧은 설명","deep":false,"q":"자연스러운 완성 질문"}]}';
+    var r=await callGeminiJson(prompt);
+    if(r&&Array.isArray(r.variants)&&r.variants.length>=2){
+      var mapped=r.variants.slice(0,4).map(function(v,idx){
+        return {
+          title:String(v.title||((idx+1)+". 추천 질문")),
+          desc:String(v.desc||""),
+          deep:!!v.deep,
+          q:String(v.q||"").trim()
+        };
+      }).filter(function(v){return v.q});
+      if(mapped.length){
+        updateAiBadge("on");
+        return {variants:mapped,aiError:""};
+      }
+    }
+    return {variants:localVariants(),aiError:"AI 추천 질문 형식이 비어 있어 기본 추천을 표시했어요."};
+  }catch(e){
+    var msg=(e&&e.message)||"알 수 없는 오류";
+    updateAiBadge("err","질문 합치기 오류: "+msg);
+    return {variants:localVariants(),aiError:msg};
+  }
+}
+
+$("mergeBtn").onclick=async function(){
+  var myRun=S.runId;
+  var prevLabel=$("mergeBtn").textContent;
+  $("mergeBtn").disabled=true;
+  $("mergeBtn").textContent="AI가 질문을 다듬는 중…";
+  var res=await buildVariants();
+  if(myRun!==S.runId)return;
+  var vars=res.variants;
+  $("mergeBtn").disabled=false;
+  $("mergeBtn").textContent=prevLabel;
+
+  var list=$("varList");list.textContent="";
+  vars.forEach(function(v){
+    var card=document.createElement("div");
+    card.className="vcard"+(v.deep?" is-deep":"");
+    var h4=document.createElement("h4");h4.textContent=v.title;
+    var p=document.createElement("p");p.className="vdesc";p.textContent=v.desc;
+    var ta=document.createElement("textarea");ta.value=v.q;
+    var row=document.createElement("div");row.className="row";
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="mini"+(v.deep?" deep-btn":"");
+    btn.textContent="이 질문 고르기";
+    btn.onclick=function(){
+      var chosen=ta.value.trim();
+      if(!chosen){$("mV").textContent="질문 내용을 비워 두지 마세요.";return}
+      $("mV").textContent="";
+      $("draft").value=chosen;
+      $("draftBox").classList.remove("hidden");
+      $("draft").focus();
+    };
+    row.appendChild(btn);
+    card.appendChild(h4);card.appendChild(p);card.appendChild(ta);card.appendChild(row);
+    list.appendChild(card);
+  });
+  $("mV").textContent=res.aiError?("⚠️ AI 오류로 기본 추천 질문을 만들었어요: "+res.aiError):"";
+  $("varBox").classList.remove("hidden");
+  $("draft").value=vars[0].q;
+  $("draftBox").classList.remove("hidden");
+};
+
+$("copyDraftBtn").onclick=async function(){
+  var txt=$("draft").value.trim();
+  if(!txt)return;
+  var ok=await copyText(txt);
+  $("m4").style.color=ok?"var(--ok)":"var(--sub)";
+  $("m4").textContent=ok?"질문을 복사했어요!":"복사 권한을 확인해 주세요.";
+};
+
+/* 비교하기 (AI 분석 + 실제 AI 답변 비교 + 변화 리포트 + 꼬리 질문) */
+$("cmpBtn").onclick=async function(){
+  var qNew=$("draft").value.trim();
+  if(!qNew){$("m4").textContent="다듬은 질문을 입력해 주세요.";return}
+  $("m4").style.color="";$("m4").textContent="";
+  $("m5").style.color="";$("m5").textContent="";
+  $("cmpBtn").disabled=true;$("cmpBtn").textContent="AI가 비교 분석하는 중…";
+  $("saveBtn").disabled=false;$("saveBtn").textContent="노트에 저장";
+
+  var myRun=S.runId;
+  $("q0").textContent=S.q;
+  $("q1").textContent=qNew;
+  $("a0").textContent="답변 생성 중…";
+  $("a1").textContent="답변 생성 중…";
+  $("cmpBox").classList.remove("hidden");
+  $("diffBox").classList.add("hidden");
+  $("followBox").classList.add("hidden");
+  $("saveRow").classList.add("hidden");
+
+  var r0Promise=S.res?Promise.resolve(S.res):analyze(S.q,false);
+  var r1Promise=analyze(qNew,false);
+  var a0Promise=askGemini(S.q,S.res);
+  var a1Promise=askGemini(qNew,null);
+  var settled=await Promise.all([r0Promise,r1Promise,a0Promise,a1Promise]);
+  if(myRun!==S.runId)return;
+
+  var r0=settled[0],r1=settled[1],a0Res=settled[2],a1Res=settled[3];
+  var c0=count(r0),c1=count(r1);
+  var s0=starN(c0),s1=starN(c1);
+  var lv0=r0.level||1,lv1=r1.level||1;
+
+  starHtml($("st0"),s0);
+  starHtml($("st1"),s1);
+  $("lv0").textContent=LV_INFO[lv0].name;
+  $("lv1").textContent=LV_INFO[lv1].name;
+  renderRichText($("a0"),a0Res.text);
+  renderRichText($("a1"),a1Res.text);
+
+  var diffStar=s1-s0;
+  var diffLv=lv1-lv0;
+  var deltaMsg="별점 "+starTxt(s0)+" → "+starTxt(s1);
+  if(diffStar>0)deltaMsg+=" (+"+diffStar+"점 상승!)";
+  if(diffLv>0)deltaMsg+=" · 사고력 단계 +"+diffLv+"단계 도약!";
+  else if(diffLv===0)deltaMsg+=" · "+LV_INFO[lv1].name+" 유지";
+  else deltaMsg+=" · "+LV_INFO[lv1].name;
+  $("delta").textContent=deltaMsg;
+
+  $("diffBox").classList.remove("hidden");
+  $("diffList").textContent="";
+  var topic=cleanTopic(qNew);
+  var reportItems=[
+    "구체성 요소가 "+c0+"개에서 "+c1+"개로 달라졌어요.",
+    "사고력 수준이 "+LV_INFO[lv0].name+"에서 "+LV_INFO[lv1].name+"으로 평가되었어요."
+  ];
+  var follows=[
+    topic+"에 대해 반대로 생각하는 사람은 어떤 근거를 들까요?",
+    topic+"의 내용이 실제로 우리 일상에 적용되면 어떤 장단점이 생길까요?",
+    topic+"을(를) 더 깊이 조사하려면 어떤 자료나 사례를 찾아보면 좋을까요?"
+  ];
+
+  if(getApiKey()&&a0Res.ok&&a1Res.ok){
+    $("diffLoading").classList.remove("hidden");
+    try{
+      var rep=await callGeminiJson('처음 질문과 업그레이드 질문, 그리고 실제 생성된 두 답변이 어떻게 달라졌는지 비교 분석해 JSON만 출력하세요.\n'
+        +'처음 질문: '+JSON.stringify(S.q)+'\n처음 답변 요약: '+JSON.stringify(a0Res.text.slice(0,500))+'\n'
+        +'업그레이드 질문: '+JSON.stringify(qNew)+'\n업그레이드 답변 요약: '+JSON.stringify(a1Res.text.slice(0,500))+'\n'
+        +'1) diffs: 답변의 깊이와 구조가 어떻게 달라졌는지 핵심 포인트 3개 배열('+cfg().label+' 눈높이).\n'
+        +'2) followUps: 업그레이드 질문에서 한 걸음 더 탐구할 수 있는 꼬리 질문 3개 배열.\n'
+        +'형식: {"diffs":["...","...","..."],"followUps":["...","...","..."]}');
+      if(myRun!==S.runId)return;
+      if(rep&&Array.isArray(rep.diffs)&&rep.diffs.length)reportItems=rep.diffs.slice(0,3).map(String);
+      if(rep&&Array.isArray(rep.followUps)&&rep.followUps.length)follows=rep.followUps.slice(0,3).map(String);
+    }catch(e){
+      if(myRun!==S.runId)return;
+      updateAiBadge("err","변화 리포트 분석 오류: "+(e.message||""));
+    }
+    $("diffLoading").classList.add("hidden");
+  }
+
+  reportItems.forEach(function(t){var li=document.createElement("li");li.textContent=t;$("diffList").appendChild(li)});
+
+  var fList=$("followList");fList.textContent="";
+  follows.forEach(function(fq){
+    var b=document.createElement("button");b.type="button";b.className="follow-btn";
+    b.textContent="↳ "+fq;
+    b.onclick=function(){
+      reset(false);
+      $("qIn").value=fq;
+      $("diagBtn").click();
+    };
+    fList.appendChild(b);
+  });
+  $("followBox").classList.remove("hidden");
+  $("saveRow").classList.remove("hidden");
+  $("cmpBtn").disabled=false;$("cmpBtn").textContent="비교하기";
+
+  S.cmp={
+    q0:S.q,q1:qNew,s0:s0,s1:s1,lv0:lv0,lv1:lv1,
+    levelKey:$("levelSel").value,date:new Date().toISOString().slice(0,10)
+  };
+};
+
+$("copyBestBtn").onclick=async function(){
+  if(!S.cmp||!S.cmp.q1)return;
+  var ok=await copyText(S.cmp.q1);
+  $("m5").style.color=ok?"var(--ok)":"var(--sub)";
+  $("m5").textContent=ok?"업그레이드 질문을 복사했어요!":"복사 권한을 확인해 주세요.";
+};
+
+/* 성장 노트 (localStorage) */
+function loadNotes(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    var arr=raw?JSON.parse(raw):MEM_NOTES;
+    return Array.isArray(arr)?arr:[];
+  }catch(e){return Array.isArray(MEM_NOTES)?MEM_NOTES:[]}
+}
+function saveNotes(arr){
+  MEM_NOTES=arr;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(arr))}catch(e){}
+}
+function renderNotes(){
+  var all=loadNotes();
+  var qFilter=($("noteSearch").value||"").trim().toLowerCase();
+  var list=$("noteList");list.textContent="";
+  $("noteEmpty").classList.toggle("hidden",all.length>0);
+  $("noteStats").classList.toggle("hidden",all.length===0);
+  $("noteTools").classList.toggle("hidden",all.length===0);
+  if(!all.length)return;
+
+  var avgLv=(all.reduce(function(acc,it){return acc+(it.lv1||1)},0)/all.length).toFixed(1);
+  $("noteStats").textContent="";
+  var p1=document.createElement("span");p1.className="stat-pill";p1.textContent="저장된 질문: "+all.length+"개";
+  var p2=document.createElement("span");p2.className="stat-pill";p2.textContent="평균 사고력: Lv."+avgLv;
+  $("noteStats").appendChild(p1);$("noteStats").appendChild(p2);
+
+  var filtered=all.map(function(it,origIdx){return {it:it,origIdx:origIdx}}).filter(function(entry){
+    if(!qFilter)return true;
+    var it=entry.it;
+    return (it.q0||"").toLowerCase().indexOf(qFilter)>=0||(it.q1||"").toLowerCase().indexOf(qFilter)>=0;
+  });
+
+  filtered.forEach(function(entry){
+    var it=entry.it,origIdx=entry.origIdx;
+    var li=document.createElement("li");li.className="nrow";
+    var head=document.createElement("div");head.className="nhead";
+    var btn=document.createElement("button");btn.type="button";btn.className="nbtn";
+    btn.textContent=it.q1+"  (처음: "+it.q0+")";
+    btn.onclick=function(){
+      reset(false);
+      $("qIn").value=it.q1;
+      $("diagBtn").click();
+    };
+    var del=document.createElement("button");del.type="button";del.className="ghost mini";del.textContent="삭제";
+    del.onclick=function(){
+      var next=all.filter(function(_,i){return i!==origIdx});
+      saveNotes(next);
+      renderNotes();
+    };
+    head.appendChild(btn);head.appendChild(del);
+
+    var meta=document.createElement("div");meta.className="nmeta";
+    meta.textContent=(it.date||"")+" · "+starTxt(it.s0)+" → "+starTxt(it.s1)+" · "+LV_INFO[it.lv1||1].name;
+    li.appendChild(head);li.appendChild(meta);
+    list.appendChild(li);
+  });
+}
+
+$("saveBtn").onclick=function(){
+  if(!S.cmp)return;
+  var all=loadNotes();
+  all.unshift(S.cmp);
+  saveNotes(all);
+  renderNotes();
+  $("saveBtn").disabled=true;
+  $("saveBtn").textContent="저장됨 ✓";
+  $("m5").style.color="var(--ok)";
+  $("m5").textContent="나의 질문 성장 노트에 저장했어요!";
+};
+$("noteSearch").oninput=function(){renderNotes()};
+$("exportBtn").onclick=async function(){
+  var all=loadNotes();
+  if(!all.length)return;
+  var text=all.map(function(it,i){
+    return (i+1)+". ["+(it.date||"")+"] "+it.q1+" (처음 질문: "+it.q0+" / "+LV_INFO[it.lv1||1].name+")";
+  }).join("\n");
+  var ok=await copyText(text);
+  var btn=$("exportBtn");
+  var old=btn.textContent;
+  btn.textContent=ok?"복사됨 ✓":"복사 실패";
+  setTimeout(function(){btn.textContent=old},1500);
+};
+
+renderNotes();
+</script>
+</body>
+</html>
